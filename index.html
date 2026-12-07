@@ -794,6 +794,25 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .card .rl{ font-size:12px !important; color:var(--muted); margin-top:2px; }
 .grid{ grid-template-columns:repeat(auto-fill,minmax(330px,1fr)) !important; }
 </style>
+<style id="balance">
+.hero{ min-height:0 !important; padding:26px 28px !important; }
+.hero h1{ font-size:31px !important; }
+.hero .tagline{ font-size:16px; margin-top:12px; max-width:44ch; }
+.hero-foot{ display:flex; align-items:center; gap:26px; margin-top:18px; flex-wrap:wrap; }
+.hero-foot .cta{ margin-top:0 !important; }
+.hero .kpis{ margin-top:0 !important; gap:26px; }
+.hero .st{ inset-inline-start:auto; inset-inline-end:28px; top:24px; }
+.hero-top{ padding-inline-end:110px; }
+.card .av{ width:40px !important; height:40px !important; }
+.card .row{ gap:10px !important; }
+.card .nm{ font-size:16px !important; line-height:1.35; }
+@media (max-width:560px){
+  .hero{ padding:20px !important; }
+  .hero-top{ padding-inline-end:0; }
+  .hero .st{ position:static !important; }
+  .hero h1{ font-size:24px !important; }
+}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -2936,8 +2955,8 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
     if (manager) {
       html += '<div class="hero" data-act="room" data-id="' + esc(manager.id) + '" data-agent="' + esc(manager.id) + '" style="cursor:pointer">' + heroArt() + '<div class="hero-top">' + avatarHTML(manager) + '<div><h1>' + esc(manager.name) + '</h1><div class="sub">' + esc(manager.role) + ' · بيدير ' + team.length + ' وكلاء</div></div><div id="hero-status">' + statusHTML(manager) + '</div></div>';
       html += '<div class="tagline">' + esc(manager.tagline || '') + '</div>';
-      html += '<button class="cta" data-act="room" data-id="' + esc(manager.id) + '">ادخل غرفة برق <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>';
-      html += '<div class="kpis"><div class="kpi"><b id="kpi-working">' + (d.working || 0) + '</b><span>شغالين دلوقتي</span></div><div class="kpi"><b id="kpi-waiting">' + (d.waiting || 0) + '</b><span>مستنيين رد من برق</span></div></div></div>';
+      html += '<div class="hero-foot"><button class="cta" data-act="room" data-id="' + esc(manager.id) + '">ادخل غرفة برق <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>';
+      html += '<div class="kpis"><div class="kpi"><b id="kpi-working">' + (d.working || 0) + '</b><span>شغالين دلوقتي</span></div><div class="kpi"><b id="kpi-waiting">' + (d.waiting || 0) + '</b><span>مستنيين رد من برق</span></div></div></div></div>';
     }
     html += '<div class="grid-team" id="team">';
     team.forEach(function (a) {
