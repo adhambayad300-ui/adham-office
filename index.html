@@ -440,6 +440,35 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
 .hero .tagline,.hero .kpis{ position:relative; z-index:2; text-shadow:0 1px 12px rgba(0,0,0,.85); }
 .hero-top > div:last-child{ background:rgba(7,8,10,.42); border:1px solid rgba(255,255,255,.07); border-radius:999px; padding:3px 10px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
 
+
+/* ---------- jarvis ---------- */
+.jarvis{ position:fixed; left:12px; right:12px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:40; display:none;
+  background:linear-gradient(180deg, rgba(18,20,26,.96), rgba(9,10,14,.98)); border:1px solid rgba(201,164,90,.28);
+  border-radius:20px; padding:12px 14px 10px; box-shadow:0 30px 60px -28px rgba(0,0,0,1), 0 1px 0 rgba(255,255,255,.06) inset;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); animation:jin .28s ease both; }
+@keyframes jin{ from{ opacity:0; transform:translateY(14px) } to{ opacity:1; transform:none } }
+.jarvis.on{ display:block }
+.j-top{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--dim) }
+.j-dot{ width:8px; height:8px; border-radius:50%; background:var(--dimmer); box-shadow:0 0 0 0 rgba(240,208,138,.5) }
+.jarvis.listening .j-dot{ background:var(--ok); animation:pulse 1.4s infinite }
+.jarvis.thinking .j-dot{ background:var(--warn); animation:pulse .9s infinite }
+@keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(62,207,142,.45) } 70%{ box-shadow:0 0 0 12px rgba(62,207,142,0) } 100%{ box-shadow:0 0 0 0 rgba(62,207,142,0) } }
+.j-who{ color:var(--ink); font-weight:600 }
+.j-time{ margin-inline-start:auto; color:var(--gold2); font-variant-numeric:tabular-nums }
+.j-x{ width:26px; height:26px; border-radius:50%; border:1px solid var(--line2); color:var(--dim); font-size:16px; line-height:1 }
+.j-wave{ display:flex; align-items:center; gap:3px; height:34px; margin:8px 0 6px }
+.j-wave i{ flex:1; height:4px; border-radius:2px; background:linear-gradient(180deg, var(--gold2), var(--brass)); opacity:.85; transition:height .09s linear }
+.j-say{ font-size:13px; line-height:1.5; color:var(--ink); min-height:19px; max-height:66px; overflow:auto }
+.j-agents{ margin-top:10px; display:grid; gap:6px; max-height:38vh; overflow:auto }
+.j-a{ display:grid; grid-template-columns:1fr auto; gap:2px 8px; padding:7px 9px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.05) }
+.j-a .j-an{ font-size:12.5px; color:var(--ink) }
+.j-a .j-ast{ font-size:11px; color:var(--dim) }
+.j-a .j-task{ grid-column:1/3; font-size:11px; color:var(--dimmer) }
+.j-a .j-bar{ grid-column:1/3; height:3px; border-radius:2px; background:rgba(255,255,255,.07); overflow:hidden }
+.j-a .j-bar i{ display:block; height:100%; background:linear-gradient(90deg, var(--brass), var(--gold2)) }
+.j-a.working{ border-color:rgba(240,208,138,.25) }
+.j-a.done .j-bar i{ background:var(--ok) }
+
 </style>
 <script>(function(){var local=/adhamn8n\.duckdns\.org$/.test(location.hostname)||location.hostname==="";var base=local?"":"https://adhamn8n.duckdns.org";window.OFFICE_CONFIG={apiBase:(local?"":"https://adhamn8n.duckdns.org")+"/webhook/os",base:base,token:"",demo:false};window.OS_BASE=base;})();</script>
 </head>
@@ -467,7 +496,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v3.3</span>
+    <span class="build" id="build">v4.0</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -477,6 +506,10 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
   <button class="tbtn" id="btn-meet" data-act="meet">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5.5h16v10H9.5L4 20z"/><path d="M8 9h8M8 12h5"/></svg>
     المجلس
+  </button>
+  <button class="tbtn" id="btn-status" data-jarvis="status">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-4"/></svg>
+    الحالة
   </button>
   <button class="tbtn" id="btn-team" data-act="office">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.4 6-5.4s6 2.1 6 5.4"/><path d="M16 5.5a3 3 0 010 5.6M18 20c0-2.4-.7-4-2-5"/></svg>
@@ -1074,6 +1107,210 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
       if (!inner.children.length) rails[i].classList.add('is-empty'); else rails[i].classList.remove('is-empty');
     }
   }, 1200);
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var C = function () { return window.OS_CTX || {}; };
+  var J = { on: false, rec: null, agent: 'manager', interim: '', t0: 0, think: null, ac: null, an: null, stream: null, raf: 0, sawSpeech: false };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return (C().esc || String)(s); }
+  function toast(m, k) { if (C().toast) C().toast(m, k); }
+  function agents() { var S = C().S; return (S && S.data && S.data.agents) || []; }
+  function nameOf(id) { var a = agents().filter(function (x) { return x.id === id; })[0]; return a ? a.name : id; }
+  function curAgent() {
+    var S = C().S;
+    if (S && S.view && S.view.name === 'meet') return S.meetPinned || S.meetAgent || 'manager';
+    if (S && S.view && S.view.name === 'room' && S.view.agent) return S.view.agent;
+    if (S && S.currentAgent) return S.currentAgent();
+    return 'manager';
+  }
+
+  /* ---------- panel ---------- */
+  function shell() {
+    var p = $('jarvis');
+    if (p) return p;
+    p = document.createElement('div');
+    p.id = 'jarvis';
+    p.className = 'jarvis';
+    p.innerHTML =
+      '<div class="j-top"><span class="j-dot"></span><span class="j-who" id="j-who">جاهز</span><span class="j-time" id="j-time"></span>' +
+      '<button class="j-x" data-j="close" aria-label="اقفل">×</button></div>' +
+      '<div class="j-wave" id="j-wave"></div>' +
+      '<div class="j-say" id="j-say">دوس على المايك واتكلم — مش محتاج تبعت كل مرة</div>' +
+      '<div class="j-agents" id="j-agents"></div>';
+    document.body.appendChild(p);
+    var bars = '';
+    for (var i = 0; i < 28; i++) bars += '<i></i>';
+    $('j-wave').innerHTML = bars;
+    p.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-j]') : null;
+      if (!b) return;
+      if (b.getAttribute('data-j') === 'close') stop();
+    });
+    return p;
+  }
+
+  function paint(state, who, say) {
+    var p = shell();
+    p.classList.add('on');
+    p.classList.toggle('listening', state === 'listen');
+    p.classList.toggle('thinking', state === 'think');
+    var w = $('j-who');
+    if (w) w.textContent = who || '';
+    var s = $('j-say');
+    if (s && say != null) s.textContent = say;
+    var t = $('j-time');
+    if (t) t.textContent = state === 'think' ? Math.round((Date.now() - J.t0) / 1000) + ' ث' : '';
+  }
+
+  function renderAgents() {
+    var box = $('j-agents');
+    if (!box) return;
+    var list = agents();
+    var html = '';
+    list.forEach(function (a) {
+      var st = a.status || 'idle';
+      var label = st === 'working' ? 'شغال' : st === 'waiting' ? 'مستني' : st === 'done' ? 'خلص' : st === 'alert' ? 'محتاج قرار' : 'فاضي';
+      var pr = Math.max(0, Math.min(100, Number(a.progress) || 0));
+      html += '<div class="j-a ' + esc(st) + '"><span class="j-an">' + esc(a.name || a.id) + '</span>' +
+        '<span class="j-ast">' + esc(label) + '</span>' +
+        '<span class="j-task">' + esc(String(a.task || '').slice(0, 46)) + '</span>' +
+        '<span class="j-bar"><i style="width:' + pr + '%"></i></span></div>';
+    });
+    if (box.getAttribute('data-sig') !== html) { box.innerHTML = html; box.setAttribute('data-sig', html); }
+  }
+
+  /* ---------- mic + waveform ---------- */
+  function startMeter(stream) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      J.ac = new AC();
+      J.an = J.ac.createAnalyser();
+      J.an.fftSize = 64;
+      J.ac.createMediaStreamSource(stream).connect(J.an);
+    } catch (e) { J.an = null; }
+    var buf = new Uint8Array(J.an ? J.an.frequencyBinCount : 0);
+    function loop() {
+      if (!J.on) return;
+      if (J.an) {
+        J.an.getByteFrequencyData(buf);
+        var bars = document.querySelectorAll('#j-wave i');
+        for (var i = 0; i < bars.length; i++) {
+          var v = buf[Math.floor(i * buf.length / bars.length / 2)] / 255;
+          bars[i].style.height = Math.round(4 + v * 26) + 'px';
+        }
+        var sum = 0; for (var k = 0; k < buf.length; k++) sum += buf[k];
+        if (sum / Math.max(1, buf.length) > 12) bargeIn();
+      }
+      J.raf = requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  function bargeIn() {
+    if (window.OS && OS.stopAudio) OS.stopAudio();
+  }
+
+  /* ---------- session ---------- */
+  function start() {
+    if (J.on) { stop(); return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    J.on = true;
+    J.agent = curAgent();
+    J.sawSpeech = false;
+    shell();
+    paint('listen', 'بيسمعك · ' + nameOf(J.agent), 'اتكلم…');
+
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+      J.stream = stream;
+      startMeter(stream);
+      if (!SR) {
+        toast('المتصفح مش بيعرف يحوّل الكلام لنص — سجّل وهيبعت لوحده', 'bad');
+        if (window.OS && OS.startCall) OS.startCall();
+        return;
+      }
+      var rec = new SR();
+      J.rec = rec;
+      rec.lang = 'ar-EG';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = function (ev) {
+        var interim = '', final = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var r = ev.results[i];
+          if (r.isFinal) final += r[0].transcript;
+          else interim += r[0].transcript;
+        }
+        if (interim || final) { bargeIn(); J.sawSpeech = true; }
+        if (interim) { J.interim = interim; paint('listen', 'بيسمعك · ' + nameOf(J.agent), interim); }
+        if (final && final.trim()) { J.interim = ''; send(final.trim()); }
+      };
+      rec.onerror = function (e) {
+        if (e && e.error === 'not-allowed') { paint('listen', 'المايك مرفوض', 'افتح صلاحية المايك من إعدادات الموقع، وبعدها اضغط المايك تاني'); }
+        else if (e && e.error === 'no-speech') { /* keep listening */ }
+        else if (e && (e.error === 'audio-capture' || e.error === 'network')) { paint('listen', 'مفيش مايك', 'المتصفح مش لاقي مايك — استخدم "ارفع تسجيل"'); }
+      };
+      rec.onend = function () { if (J.on) { try { rec.start(); } catch (e) {} } };
+      try { rec.start(); } catch (e) {}
+    }).catch(function (e) {
+      var n = (e && e.name) || '';
+      paint('listen', 'المايك مش متاح', n === 'NotAllowedError' ? 'الصلاحية مرفوضة — افتحها من إعدادات الموقع' : 'مفيش مايك متاح — استخدم "ارفع تسجيل"');
+      if (window.OS && OS.startCall) OS.startCall();
+    });
+  }
+
+  function send(text) {
+    J.t0 = Date.now();
+    paint('think', 'بيفكر… · ' + nameOf(J.agent), text);
+    clearInterval(J.think);
+    J.think = setInterval(function () { paint('think', 'بيفكر… · ' + nameOf(J.agent), text); }, 500);
+    var api = C().api;
+    var body = JSON.stringify({ agent: J.agent, text: text });
+    if (api) api('/chat', { method: 'POST', body: body }).catch(function () {});
+    else fetch((window.OS_BASE || '') + '/webhook/os/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).catch(function () {});
+  }
+
+  function onReply() {
+    if (!J.on) return;
+    clearInterval(J.think);
+    J.t0 = 0;
+    paint('listen', 'بيسمعك · ' + nameOf(J.agent), 'سمعت الرد — كمل كلامك');
+  }
+
+  function stop() {
+    J.on = false;
+    clearInterval(J.think);
+    if (J.rec) { try { J.rec.onend = null; J.rec.stop(); } catch (e) {} J.rec = null; }
+    if (J.raf) cancelAnimationFrame(J.raf);
+    if (J.stream) { J.stream.getTracks().forEach(function (t) { t.stop(); }); J.stream = null; }
+    if (J.ac) { try { J.ac.close(); } catch (e) {} J.ac = null; }
+    var p = $('jarvis');
+    if (p) p.classList.remove('on');
+    if (window.OS && OS.stopAudio) OS.stopAudio();
+  }
+
+  function openStatus() {
+    shell().classList.add('on');
+    renderAgents();
+    paint('idle', 'حالة التيم', 'كل وكيل واخد إيه ووصل فين');
+  }
+
+  setInterval(function () {
+    if ($('jarvis') && $('jarvis').classList.contains('on')) renderAgents();
+    if (J.on && J.t0) paint('think', 'بيفكر… · ' + nameOf(J.agent), $('j-say') ? $('j-say').textContent : '');
+  }, 1000);
+
+  window.OS = window.OS || {};
+  window.OS.jarvis = { start: start, stop: stop, onReply: onReply, openStatus: openStatus, isOn: function () { return J.on; } };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-jarvis]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-jarvis');
+    if (a === 'start') start();
+    else if (a === 'status') openStatus();
+  }, true);
 })();
 </script>
 <script>
@@ -1679,7 +1916,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
 </script>
 <script>
 (function () {
-  var BUILD = 'v3.3';
+  var BUILD = 'v4.0';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -1837,7 +2074,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
     html += '<button class="back" data-act="office"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg> رجوع للمكتب</button>';
     html += '<div class="room-wrap"><div>';
     html += '<div class="scene"><div class="wall"></div><div class="desk"></div><div class="body">' + avatarHTML(a) + '<div class="info"><h1>' + esc(a.name) + '</h1><div class="sub">' + esc(a.role || '') + '</div><div id="plaque" class="plaque empty"></div><div class="plate"><span class="plate-n">' + esc(a.name) + '</span><span class="plate-s">' + (a.voice ? esc(a.voice) : esc(a.role || '')) + '</span></div><div class="resp">' + (a.responsibilities || []).slice(0, 4).map(function (r) { return '<span class="chip">' + esc(r) + '</span>'; }).join('') + '</div></div>';
-    html += '<div class="side"><span id="room-status">' + statusHTML(a) + '</span><button class="mini gold" data-act="assign-open">اسند تاسك</button><button class="mini" id="mic-room" data-act="mic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg> اتكلم</button><button class="mini" data-act="upload-voice">ارفع تسجيل</button></div></div></div>';
+    html += '<div class="side"><span id="room-status">' + statusHTML(a) + '</span><button class="mini gold" data-act="assign-open">اسند تاسك</button><button class="mini" id="mic-room" data-jarvis="start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg> كول لايف</button><button class="mini" data-act="upload-voice">ارفع تسجيل</button></div></div></div>';
     html += '<div id="mic-status" class="mic-status" hidden></div>' + furnRow();
     html += '<div class="assign" id="assign"><textarea id="assign-text" placeholder="اكتب التاسك اللي عايز تسنده لـ' + esc(a.name) + '…"></textarea><div class="row"><button class="mini" data-act="assign-cancel">إلغاء</button><button class="mini gold" data-act="assign-send" data-id="' + esc(id) + '">ابعت التاسك للمخ</button></div></div>';
     html += '<div class="stream" id="stream"></div>';
