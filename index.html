@@ -907,6 +907,12 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .view[data-view="room"] .furn, .view[data-view="room"] .furn-row{ display:none !important; }
 .view[data-view="room"] .assign{ margin:0 0 10px !important; }
 </style>
+<style id="polish8">
+body:has(.view[data-view="room"]) .stage{ padding-bottom:0 !important; padding-top:10px !important; }
+.view[data-view="room"]{ height:calc(100dvh - 158px) !important; }
+body:has(.view[data-view="room"]){ overflow:hidden; }
+.view[data-view="room"] .back{ margin:0 0 8px !important; }
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
