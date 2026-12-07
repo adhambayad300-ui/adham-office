@@ -2429,7 +2429,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v7.1';
+  var BUILD = 'v7.2';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2784,6 +2784,13 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if (st === 'not-connected') return '<span class="badge bad">المخ مش متوصل</span>';
     return '';
   }
+  function modelLabel(m) {
+    m = String(m || '');
+    if (m.indexOf('llama') >= 0 || m.indexOf('@cf/') === 0) return 'Workers AI';
+    if (m.indexOf('gemini') === 0) return 'Gemini';
+    if (m.indexOf('openai') === 0) return 'OpenAI';
+    return m.length > 16 ? m.slice(0, 16) : m;
+  }
   function msgNode(agentId, m, i, fresh) {
     var el = document.createElement('div');
     var mine = m.role === 'user';
@@ -2791,7 +2798,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     el.setAttribute('data-k', msgKey(agentId, m, i));
     el.setAttribute('data-a', agentId);
     var body = (window.OS && OS.msgBody) ? OS.msgBody(m) : esc(m.text || '');
-    el.innerHTML = '<div><div class="bub">' + body + '</div><div class="meta"><span>' + esc(m.ts || '') + '</span><span class="b-slot">' + badge(m) + '</span>' + (m.model ? '<span class="badge">' + esc(m.model) + '</span>' : '') + '</div></div>';
+    el.innerHTML = '<div><div class="bub">' + body + '</div><div class="meta"><span>' + esc(m.ts || '') + '</span><span class="b-slot">' + badge(m) + '</span>' + (m.model ? '<span class="badge" title="' + esc(m.model) + '">' + esc(modelLabel(m.model)) + '</span>' : '') + '</div></div>';
     return el;
   }
   function patchStream(id) {
