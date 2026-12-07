@@ -2610,7 +2610,7 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
         return res.json();
       });
     }
-    if (path === '/state' && CFG.apiBase) {
+    if (path === '/activity' && CFG.apiBase) {
       return fetch(String(CFG.apiBase).replace(/\/$/, '') + '/state', {
         headers: { 'x-office-pass': pass() }, cache: 'no-store'
       }).then(function (res) { return res.json().catch(function () { return { ok: false }; }); });
@@ -2664,7 +2664,7 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
   }
   function refreshReal() {
     if (!CFG.apiBase) return;
-    api('/state').then(function (st) { applyRealState(st); }).catch(function () {});
+    api('/activity').then(function (st) { applyRealState(st); }).catch(function () {});
     api('/inbox').then(function (r) {
       if (!r || !r.ok) return;
       S.data.waiting = (r.messages || []).length;
