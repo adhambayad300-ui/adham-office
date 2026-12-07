@@ -78,9 +78,9 @@ a{color:var(--gold)}
 .view.out{opacity:0;transform:translate3d(0,-12px,-90px) rotateX(-2deg)}
 /* ---------- office ---------- */
 .hall{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
-@media (min-width:901px){ .view.jv{ height:100dvh; overflow:hidden } }
+@media (min-width:1100px){ .view.jv{ height:100dvh; overflow:hidden } }
 @media (min-width:1180px){ .jv-tiles{ grid-template-columns:1fr 1fr 1fr } }
-@media (max-width:900px){.hall{grid-template-columns:1fr}}
+@media (max-width:1099px){.hall{grid-template-columns:1fr}}
 .hero{
   position:relative;border-radius:var(--r-l);border:1px solid var(--line2);padding:20px;
   background:linear-gradient(155deg,rgba(245,182,66,.12),rgba(255,255,255,.03) 42%,rgba(255,255,255,.015));
@@ -560,6 +560,15 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 .j-say{ font-size:clamp(15px,1.5vw,18px); line-height:1.85; text-align:center; color:var(--ink);
   min-height:2.6em; max-height:5.4em; overflow:auto; padding:0 12px; transition:opacity .3s ease }
+.jv-type{ display:flex; gap:8px; align-items:center; width:min(520px,94%); margin:2px auto 0 }
+.jv-type input{ flex:1; min-width:0; height:38px; padding:0 14px; border-radius:12px; font:inherit; font-size:12.5px;
+  color:var(--ink); background:rgba(255,255,255,.04); border:1px solid var(--line2); outline:none;
+  transition:border-color .2s, background .2s }
+.jv-type input::placeholder{ color:var(--dimmer) }
+.jv-type input:focus{ border-color:color-mix(in srgb, var(--jv-acc) 45%, transparent); background:rgba(255,255,255,.06) }
+.jv-send{ height:38px; padding:0 16px; border-radius:12px; font-size:12.5px; font-weight:600; color:#0a0b0e;
+  background:linear-gradient(180deg, var(--jv-acc2), var(--jv-acc)); border:0 }
+.jv-send:active{ transform:translateY(1px) }
 .j-banner{ opacity:0; transform:translateY(-6px); transition:opacity .3s ease, transform .3s ease; pointer-events:none;
   text-align:center; font-size:12px; color:#ffd9d9; background:rgba(255,107,107,.12);
   border:1px solid rgba(255,107,107,.32); border-radius:12px; padding:0; max-height:0; overflow:hidden }
@@ -613,11 +622,11 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 .jv-feed{ flex:1; min-height:0; overflow:auto; border-radius:14px; border:1px solid rgba(255,255,255,.06);
   background:rgba(255,255,255,.02); padding:6px 10px }
 .jv-ev{ display:grid; grid-template-columns:7px auto minmax(0,1fr); gap:8px; align-items:baseline;
-  padding:6px 0; border-bottom:1px solid rgba(255,255,255,.04); animation:jvRow .3s ease both }
+  padding:5px 0; border-bottom:1px solid rgba(255,255,255,.04); animation:jvRow .3s ease both }
 .jv-ev:last-child{ border-bottom:0 }
 .e-dot{ width:6px; height:6px; border-radius:50%; margin-top:5px }
 .e-t{ font-size:10.5px; color:var(--dimmer); font-variant-numeric:tabular-nums }
-.e-x{ font-size:11.5px; line-height:1.6; color:var(--dim) }
+.e-x{ font-size:11.5px; line-height:1.55; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .jv-empty{ font-size:11.5px; color:var(--dimmer); padding:10px 2px }
 
 @media (min-width:901px){ .view.jv{ height:100dvh; overflow:hidden } }
@@ -664,7 +673,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v5.1</span>
+    <span class="build" id="build">v5.2</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -1288,7 +1297,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   var J = {
     on: false, rec: null, agent: 'manager', interim: '', t0: 0, think: null,
     ac: null, an: null, stream: null, raf: 0, phase: 'idle', mic: false,
-    drops: 0, lastResult: 0, hot: {}, hotUntil: 0, tl: [], feed: [], prev: {}, speaking: false, vis: false, buf: null, lastBarge: 0
+    drops: 0, lastResult: 0, hot: {}, hotUntil: 0, tl: [], feed: [], prev: {}, speaking: false, vis: false, buf: null, lastBarge: 0, seen: {}, seenReady: false, speakT: 0
   };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return (C().esc || String)(s); }
@@ -1398,6 +1407,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
         '<div class="jv-live"><span class="jv-dot"></span><span class="j-state" id="j-state">جاهز</span>' +
           '<span class="j-who" id="j-who">برق</span><span class="j-time" id="j-time"></span></div>' +
         '<div class="j-say" id="j-say">اتكلم وأنا سامعك</div>' +
+        '<form class="jv-type" id="j-form" autocomplete="off"><input id="j-type" type="text" placeholder="أو اكتب هنا بدل ما تتكلم…" aria-label="اكتب رسالة"><button type="submit" class="jv-send" aria-label="ابعت">إرسال</button></form>' +
         '<div class="j-banner" id="j-banner"></div>' +
         '<div class="jv-tl" id="j-utter"></div>' +
       '</div>' +
@@ -1677,17 +1687,51 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     paint('idle', 'حالة التيم', 'كل وكيل واخد إيه ووصل فين');
   }
 
+  /* ---------- replies drive the speaking state ---------- */
+  function speakPulse(id, text) {
+    if (onScreen()) pushUtterance(text, nameOf(id), 'agent');
+    if (J.phase !== 'listen' && J.phase !== 'think' && J.phase !== 'speak') return;
+    clearInterval(J.think);
+    setPhase('speak');
+    var say = $('j-say');
+    if (say) say.textContent = String(text || '').slice(0, 180);
+    clearTimeout(J.speakT);
+    J.speakT = setTimeout(function () {
+      if (J.on) { setPhase('listen'); paint('listen', nameOf(J.agent), 'كمل كلامك'); }
+      else setPhase('idle');
+    }, Math.min(9000, 2200 + String(text || '').length * 45));
+  }
+
+  function watchChats() {
+    var S = C().S;
+    var chats = (S && S.data && S.data.chats) || {};
+    Object.keys(chats).forEach(function (id) {
+      var arr = chats[id] || [];
+      for (var i = arr.length - 1; i >= 0; i--) {
+        var m = arr[i];
+        if (!m || m.role !== 'agent' || !m.text) continue;
+        var key = id + '|' + String(m.at || m.ts || '') + '|' + String(m.text).slice(0, 24);
+        if (J.seen[key]) break;
+        J.seen[key] = 1;
+        if (J.seenReady) speakPulse(id, String(m.text));
+        break;
+      }
+    });
+    J.seenReady = true;
+  }
+
   /* ---------- tick ---------- */
   setInterval(function () {
     if (!onScreen()) return;
     renderTiles();
     narrate();
     renderFeed();
+    watchChats();
     var playing = anyPlaying();
     if (playing !== J.speaking) {
       J.speaking = playing;
-      if (playing) { clearInterval(J.think); setPhase('speak'); paint('speak', nameOf(J.agent), $('j-say') ? $('j-say').textContent : ''); }
-      else if (J.on) setPhase('listen');
+      if (playing) { clearInterval(J.think); setPhase('speak'); }
+      else if (J.on && J.phase === 'speak') setPhase('listen');
     }
     if (J.on && !playing && J.phase === 'error' && Date.now() - J.lastResult < 4000) setPhase('listen');
   }, 900);
@@ -1700,7 +1744,22 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   window.OS.jarvis = {
     start: start, stop: stop, onReply: onReply, openStatus: openStatus, screen: screen,
     reply: replyLine, light: lightAgent, phase: function (p) { setPhase(p); },
-    autoStart: function () { if (!J.vis) { J.vis = true; J.raf = requestAnimationFrame(visual); } if (!J.on) start(); },
+    autoStart: function () {
+      if (!J.vis) { J.vis = true; J.raf = requestAnimationFrame(visual); }
+      var f = $('j-form');
+      if (f && !f.getAttribute('data-w')) {
+        f.setAttribute('data-w', '1');
+        f.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = $('j-type'); if (!inp) return;
+          var v = String(inp.value || '').trim(); if (!v) return;
+          inp.value = '';
+          if (!J.on) J.agent = curAgent();
+          send(v);
+        });
+      }
+      if (!J.on) start();
+    },
     isOn: function () { return J.on; }
   };
   document.addEventListener('click', function (e) {
@@ -2316,7 +2375,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 </script>
 <script>
 (function () {
-  var BUILD = 'v5.1';
+  var BUILD = 'v5.2';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
