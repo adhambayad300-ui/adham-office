@@ -681,7 +681,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v5.5</span>
+    <span class="build" id="build">v5.6</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -825,8 +825,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
   window.OFFICE_ART = { emblem: emblem, hero: hero, furn: furn, glyph: G };
 })();
-</script>
-<script>
+
+</script><script>
 (function () {
   'use strict';
   var C = function () { return window.OS_CTX || {}; };
@@ -1047,8 +1047,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   window.OS.fmt = fmt;
   window.OS.fetchMedia = fetchMedia;
 })();
-</script>
-<script>
+
+</script><script>
 (function () {
   'use strict';
   var C = function () { return window.OS_CTX || {}; };
@@ -1201,8 +1201,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   window.OS.speech = { speak: speak, onNew: onNew, toggle: toggle, init: init, isMuted: function () { return S.muted; }, pool: function () { return S.pool; }, profileOf: profileOf };
   window.OS.speak = function (text, agentId) { return speak(agentId, text, { interrupt: true }); };
 })();
-</script>
-<script>
+
+</script><script>
 (function () {
   'use strict';
   /* ---- parallax: extend the pointer vars app.js already sets ---- */
@@ -1297,8 +1297,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     }
   }, 1200);
 })();
-</script>
-<script>
+
+</script><script>
 (function () {
   'use strict';
   var C = function () { return window.OS_CTX || {}; };
@@ -1820,8 +1820,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     else if (a === 'stop') { stop(); if (onScreen()) location.hash = '#/'; }
   }, true);
 })();
-</script>
-<script>
+
+</script><script>
 (function () {
   'use strict';
   var C = function () { return window.OS_CTX || {}; };
@@ -2229,8 +2229,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   window.OS.init = init;
   window.OS.onFiles = onFiles;
 })();
-</script>
-<script>
+
+</script><script>
 (function () {
   'use strict';
   var C = function () { return window.OS_CTX || {}; };
@@ -2421,10 +2421,10 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   window.OS.meetSend = send;
   window.OS.routeText = routeText;
 })();
-</script>
-<script>
+
+</script><script>
 (function () {
-  var BUILD = 'v5.5';
+  var BUILD = 'v5.6';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2489,8 +2489,11 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   function banner() {
     var b = $('#banner'); if (!b) return;
     if (S.conn === 'offline') {
-      b.className = 'banner';
-      b.innerHTML = '<span>مش قادر أوصل للسيرفر' + (S.err ? ' — ' + esc(S.err) : '') + '</span><button class="btn" data-act="retry">جرب تاني</button>';
+      var soft = S.data && (S.fails || 0) < 3;
+      b.className = soft ? 'banner warn' : 'banner';
+      b.innerHTML = soft
+        ? '<span>الاتصال بالسيرفر متأخر — بحاول تاني…</span>'
+        : '<span>مش قادر أوصل للسيرفر' + (S.err ? ' — ' + esc(S.err) : '') + '</span><button class="btn" data-act="retry">جرب تاني</button>';
       b.hidden = false; return;
     }
     var brain = (S.data && S.data.brain) || null;
@@ -2514,13 +2517,18 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   function load(force) {
     if (!force && document.hidden) return Promise.resolve();
     if (!force && isTyping()) return Promise.resolve();
+    var t0 = Date.now();
     return api('/state').then(function (d) {
       var first = !S.data;
+      S.lat = Date.now() - t0;
+      S.fails = 0;
       S.data = d; S.conn = 'ok'; S.err = null;
       banner();
       if (first) { S.viewKey = ''; renderShell(); } else { patch(); }
       topbar();
     }).catch(function (e) {
+      S.lat = Date.now() - t0;
+      S.fails = (S.fails || 0) + 1;
       S.conn = 'offline'; S.err = String((e && e.message) || e);
       banner(); topbar();
     });
@@ -2873,7 +2881,10 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     setInterval(function () { setText($('#clock'), hm()); }, 20000);
     function pollTick() {
       load(false);
-      setTimeout(pollTick, (S.view && S.view.name === 'jarvis') ? 400 : 4000);
+      var base = (S.view && S.view.name === 'jarvis') ? 400 : 4000;
+      var wait = Math.max(base, Math.min(3000, (S.lat || 0) * 2));
+      if (S.conn === 'offline') wait = Math.max(wait, 2000);
+      setTimeout(pollTick, wait);
     }
     setTimeout(pollTick, 4000);
     route();
@@ -2882,6 +2893,6 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   window.OS_CTX = { S: S, api: api, toast: toast, micStatus: micStatus, esc: esc, hm: hm, agentOf: agentOf, nameOf: nameOf, currentAgent: currentAgent, load: load, icon: icon, setText: setText, badge: badge };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
-</script>
-</body>
+
+</script></body>
 </html>
