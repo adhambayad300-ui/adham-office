@@ -847,7 +847,10 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
 <style id="polish6">
 /* hero: status chip in its own place, never over the name */
 .hero-top{ display:flex !important; align-items:center !important; gap:14px !important; flex-wrap:wrap; }
-#hero-status{ position:static !important; margin-inline-start:auto; display:inline-flex; }
+#hero-status{ position:static !important; margin:0 !important; display:inline-flex; align-items:center; }
+.hero-foot{ display:flex !important; align-items:center !important; gap:16px !important; flex-wrap:wrap; }
+.hero-foot .kpis{ margin-inline-start:auto; }
+.hero .tagline{ margin:10px 0 0 !important; }
 #hero-status .st, #hero-status .st-slot{ position:static !important; inset:auto !important; transform:none !important; }
 
 /* room: one container width, stream fills the viewport, composer pinned below it */
@@ -3026,9 +3029,9 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
     for (var i = 0; i < agents.length; i++) { if (agents[i].id === (d.manager || 'manager')) manager = agents[i]; else team.push(agents[i]); }
     var html = '<section class="view" data-view="office"><div class="hall"><div>';
     if (manager) {
-      html += '<div class="hero" data-act="room" data-id="' + esc(manager.id) + '" data-agent="' + esc(manager.id) + '" style="cursor:pointer">' + heroArt() + '<div class="hero-top">' + avatarHTML(manager) + '<div><h1>' + esc(manager.name) + '</h1><div class="sub">' + esc(manager.role) + ' · بيدير ' + team.length + ' وكلاء</div></div><div id="hero-status">' + statusHTML(manager) + '</div></div>';
+      html += '<div class="hero" data-act="room" data-id="' + esc(manager.id) + '" data-agent="' + esc(manager.id) + '" style="cursor:pointer">' + heroArt() + '<div class="hero-top">' + avatarHTML(manager) + '<div><h1>' + esc(manager.name) + '</h1><div class="sub">' + esc(manager.role) + ' · بيدير ' + team.length + ' وكلاء</div></div></div>';
       html += '<div class="tagline">' + esc(manager.tagline || '') + '</div>';
-      html += '<div class="hero-foot"><button class="cta" data-act="room" data-id="' + esc(manager.id) + '">ادخل غرفة برق <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>';
+      html += '<div class="hero-foot"><div id="hero-status">' + statusHTML(manager) + '</div><button class="cta" data-act="room" data-id="' + esc(manager.id) + '">ادخل غرفة برق <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>';
       html += '<div class="kpis"><div class="kpi"><b id="kpi-working">' + (d.working || 0) + '</b><span>شغالين دلوقتي</span></div><div class="kpi"><b id="kpi-waiting">' + (d.waiting || 0) + '</b><span>مستنيين رد من برق</span></div></div></div></div>';
     }
     html += '<div class="grid-team" id="team">';
