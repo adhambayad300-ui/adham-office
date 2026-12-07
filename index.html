@@ -844,6 +844,43 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .card .nm{ white-space:nowrap; }
 .hall{ background:none !important; }
 </style>
+<style id="polish6">
+/* hero: status chip in its own place, never over the name */
+.hero-top{ display:flex !important; align-items:center !important; gap:14px !important; flex-wrap:wrap; }
+#hero-status{ position:static !important; margin-inline-start:auto; display:inline-flex; }
+#hero-status .st, #hero-status .st-slot{ position:static !important; inset:auto !important; transform:none !important; }
+
+/* room: one container width, stream fills the viewport, composer pinned below it */
+.view[data-view="room"]{ display:flex; flex-direction:column; }
+.room-wrap{ width:100% !important; max-width:1180px !important; margin:0 auto !important; grid-template-columns:minmax(0,1fr) 300px !important; align-items:stretch !important; }
+.room-wrap:has(> aside > div:empty){ grid-template-columns:minmax(0,1fr) !important; }
+.room-wrap > div{ display:flex; flex-direction:column; min-height:0; }
+.view[data-view="room"] .scene{ flex:0 0 auto; }
+.view[data-view="room"] .stream{ flex:1 1 auto; max-width:1180px !important; margin:0 !important; min-height:300px; display:flex; flex-direction:column; gap:12px; padding-bottom:120px !important; }
+.view[data-view="room"] .stream .empty{ margin:auto; max-width:520px; }
+.scene .plate{ display:none !important; }
+.rail:has(> div:empty){ display:none !important; }
+
+/* meet: no dead column, no stray bar */
+.hall{ max-width:1180px !important; margin:0 auto !important; }
+.meet-stream{ min-height:180px; display:flex; flex-direction:column; }
+.meet-stream .empty{ margin:auto; text-align:center; max-width:520px; }
+.fallback{ display:flex; align-items:center; gap:10px; }
+
+/* mobile: header in one row + a menu */
+#btn-menu{ display:none; }
+@media (max-width:620px){
+  .top{ flex-wrap:nowrap !important; gap:8px !important; padding:9px 12px !important; align-items:center; }
+  .top .tbtn{ display:none !important; }
+  #btn-menu{ display:inline-flex !important; margin-inline-start:auto; }
+  .top.open{ flex-wrap:wrap !important; }
+  .top.open .tbtn{ display:inline-flex !important; }
+  .top .top-mid{ order:3; width:100%; }
+  .top.open .top-mid{ width:100%; }
+  .brand b{ font-size:15px !important; }
+  .brand span{ font-size:9px !important; }
+}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -867,6 +904,7 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
     </div>
     <div><b>مكتب أدهم</b><span>auto.ai / office</span></div>
   </div>
+  <button class="tbtn" id="btn-menu" aria-label="القائمة" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
     <span class="build" id="build">v7.0</span>
@@ -3325,6 +3363,17 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
   window.OS_CTX = { S: S, api: api, toast: toast, micStatus: micStatus, esc: esc, hm: hm, agentOf: agentOf, nameOf: nameOf, currentAgent: currentAgent, load: load, icon: icon, setText: setText, badge: badge };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+document.addEventListener('DOMContentLoaded', function () {
+  try {
+    var mb = document.getElementById('btn-menu');
+    if (mb) mb.addEventListener('click', function () {
+      var t = document.querySelector('.top');
+      var open = t.classList.toggle('open');
+      mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  } catch (e) {}
+});
 
 </script></body>
 </html>
