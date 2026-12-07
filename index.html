@@ -78,6 +78,8 @@ a{color:var(--gold)}
 .view.out{opacity:0;transform:translate3d(0,-12px,-90px) rotateX(-2deg)}
 /* ---------- office ---------- */
 .hall{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+@media (min-width:901px){ .view.jv{ height:100dvh; overflow:hidden } }
+@media (min-width:1180px){ .jv-tiles{ grid-template-columns:1fr 1fr 1fr } }
 @media (max-width:900px){.hall{grid-template-columns:1fr}}
 .hero{
   position:relative;border-radius:var(--r-l);border:1px solid var(--line2);padding:20px;
@@ -140,6 +142,8 @@ a{color:var(--gold)}
 .ev.alert .x{color:#ffc9c9}
 /* ---------- room ---------- */
 .room-wrap{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+@media (min-width:901px){ .view.jv{ height:100dvh; overflow:hidden } }
+@media (min-width:1180px){ .jv-tiles{ grid-template-columns:1fr 1fr 1fr } }
 @media (max-width:900px){.room-wrap{grid-template-columns:1fr}}
 .scene{
   position:relative;border-radius:var(--r-l);border:1px solid var(--line2);overflow:hidden;
@@ -361,6 +365,8 @@ html,body{overflow-x:hidden}
 .pick-label{font-size:11px;letter-spacing:.1em;color:var(--dimmer);margin:14px 0 -6px;position:relative;z-index:1}
 .spk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--dim);vertical-align:middle;margin-inline-start:6px;cursor:pointer}
 .spk:hover{color:#f5b642;border-color:rgba(245,182,66,.45)}
+@media (min-width:901px){ .view.jv{ height:100dvh; overflow:hidden } }
+@media (min-width:1180px){ .jv-tiles{ grid-template-columns:1fr 1fr 1fr } }
 @media (max-width:900px){.room-wrap>aside,.hall>aside{order:2}}
 
 /* ---- v2.4 depth + texture ---- */
@@ -521,7 +527,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 .jv-name{ font-size:15px; font-weight:600; letter-spacing:.2em; color:var(--gold2) }
 
 /* stage */
-.jv-stage{ display:grid; grid-template-rows:auto auto auto auto auto auto minmax(0,1fr); gap:12px; min-height:0; align-content:start }
+.jv-stage{ display:flex; flex-direction:column; justify-content:center; gap:12px; min-height:0; overflow:hidden }
 .orb{ position:relative; width:clamp(150px,17vw,196px); height:clamp(150px,17vw,196px); margin:4px auto 0; display:grid; place-items:center;
   transition:transform .5s cubic-bezier(.2,.8,.2,1) }
 .orb-core{ position:relative; z-index:2; width:58%; height:58%; border-radius:50%; display:grid; place-items:center; color:#0a0b0e;
@@ -542,7 +548,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 .jv-meter{ width:100%; display:flex; justify-content:center }
 .jv .j-wave{ display:flex; align-items:center; gap:3px; height:54px; width:min(520px,94%) }
-.jv .j-wave i{ flex:1 1 0; min-width:2px; height:100%; border-radius:3px; transform:scaleY(.08); transform-origin:50% 50%; will-change:transform,opacity;
+.jv .j-wave i{ flex:1 1 0; min-width:3px; height:100%; border-radius:99px; transform:scaleY(.08); transform-origin:50% 50%; will-change:transform,opacity;
   background:linear-gradient(180deg, var(--jv-acc2), color-mix(in srgb, var(--jv-acc) 60%, transparent)) }
 
 .jv-live{ display:flex; align-items:center; justify-content:center; gap:10px; font-size:12.5px; color:var(--dim) }
@@ -559,7 +565,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   border:1px solid rgba(255,107,107,.32); border-radius:12px; padding:0; max-height:0; overflow:hidden }
 .j-banner.on{ opacity:1; transform:none; padding:9px 12px; max-height:80px }
 
-.jv-tl{ display:flex; flex-direction:column; gap:7px; overflow:auto; min-height:0; padding:2px 2px 6px; max-height:34vh;
+.jv-tl{ display:flex; flex-direction:column; gap:7px; overflow:auto; min-height:0; flex:0 1 auto; padding:2px 2px 6px; max-height:34vh;
   mask-image:linear-gradient(180deg, transparent 0, #000 12px) }
 .ut{ display:grid; grid-template-columns:14px minmax(0,1fr); gap:8px; align-items:start;
   animation:jvRow .34s cubic-bezier(.2,.8,.2,1) both }
@@ -576,8 +582,9 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 .ut-t{ font-size:12.5px; line-height:1.7; color:var(--ink) }
 
 /* side */
-.jv-side{ display:grid; grid-template-rows:auto minmax(0,1fr); gap:clamp(12px,1.6vw,18px); min-height:0 }
+.jv-side{ display:grid; grid-template-rows:auto minmax(0,1fr); gap:clamp(12px,1.6vw,18px); min-height:0; overflow:hidden }
 .jv-sec{ display:flex; flex-direction:column; gap:9px; min-height:0 }
+.jv-sec.grow{ overflow:hidden }
 .jv-sec.grow{ min-height:0 }
 .jv-h{ font-size:11px; letter-spacing:.06em; color:var(--dim); font-weight:600 }
 .jv-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
@@ -613,6 +620,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 .e-x{ font-size:11.5px; line-height:1.6; color:var(--dim) }
 .jv-empty{ font-size:11.5px; color:var(--dimmer); padding:10px 2px }
 
+@media (min-width:901px){ .view.jv{ height:100dvh; overflow:hidden } }
+@media (min-width:1180px){ .jv-tiles{ grid-template-columns:1fr 1fr 1fr } }
 @media (max-width:900px){
   .view.jv{ grid-template-columns:1fr; grid-template-rows:auto auto auto; overflow:visible; min-height:100dvh;
     padding:12px 12px calc(18px + env(safe-area-inset-bottom)) }
@@ -1279,7 +1288,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   var J = {
     on: false, rec: null, agent: 'manager', interim: '', t0: 0, think: null,
     ac: null, an: null, stream: null, raf: 0, phase: 'idle', mic: false,
-    drops: 0, lastResult: 0, hot: {}, hotUntil: 0, tl: [], feed: [], prev: {}, speaking: false
+    drops: 0, lastResult: 0, hot: {}, hotUntil: 0, tl: [], feed: [], prev: {}, speaking: false, vis: false, buf: null, lastBarge: 0
   };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return (C().esc || String)(s); }
@@ -1495,42 +1504,39 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       J.ac.createMediaStreamSource(stream).connect(J.an);
       J.mic = true;
     } catch (e) { J.an = null; J.mic = false; }
-    var buf = new Uint8Array(J.an ? J.an.frequencyBinCount : 0);
-    var bars = [];
-    function grab() { bars = document.querySelectorAll('.j-wave i'); }
-    grab();
-    var last = 0;
-    function loop(ts) {
-      if (!J.on) return;
-      if (!bars.length || !bars[0].isConnected) grab();
-      var lvl = 0;
-      if (J.an && J.phase === 'listen') {
-        J.an.getByteFrequencyData(buf);
-        var sum = 0;
-        for (var k = 0; k < buf.length; k++) sum += buf[k];
-        lvl = sum / Math.max(1, buf.length);
-        if (lvl > 14 && ts - last > 400) { last = ts; bargeIn(); }
-      }
-      for (var i = 0; i < bars.length; i++) {
-        var v;
-        if (J.phase === 'listen') {
-          v = J.an ? (buf[Math.min(buf.length - 1, Math.floor(i * buf.length / bars.length))] || 0) / 255 : 0.1 + 0.08 * Math.sin(ts / 260 + i);
-          v = 0.06 + v * 0.94;
-        } else if (J.phase === 'think') {
-          v = 0.14 + 0.16 * Math.abs(Math.sin(ts / 420 + i * 0.42));
-        } else if (J.phase === 'speak') {
-          v = 0.2 + 0.62 * Math.abs(Math.sin(ts / 150 + i * 0.7) * Math.sin(ts / 610 + i * 0.21));
-        } else if (J.phase === 'error') {
-          v = 0.05;
-        } else {
-          v = 0.07 + 0.03 * Math.sin(ts / 900 + i * 0.3);
-        }
-        bars[i].style.transform = 'scaleY(' + v.toFixed(3) + ')';
-        bars[i].style.opacity = (0.35 + v * 0.65).toFixed(2);
-      }
-      J.raf = requestAnimationFrame(loop);
+    if (!J.vis) { J.vis = true; J.raf = requestAnimationFrame(visual); }
+  }
+
+  /* the meter is alive whenever the screen is open, mic or not */
+  function visual(ts) {
+    if (!onScreen()) { J.vis = false; return; }
+    var bars = document.querySelectorAll('.view.jv .j-wave i');
+    var buf = J.buf || (J.buf = new Uint8Array(64));
+    if (J.an && J.phase === 'listen') { try { J.an.getByteFrequencyData(buf); } catch (e) {} }
+    var lastBarge = J.lastBarge || 0;
+    if (J.an && J.phase === 'listen') {
+      var sum = 0;
+      for (var k = 0; k < buf.length; k++) sum += buf[k];
+      if (sum / buf.length > 14 && ts - lastBarge > 500) { J.lastBarge = ts; bargeIn(); }
     }
-    J.raf = requestAnimationFrame(loop);
+    for (var i = 0; i < bars.length; i++) {
+      var v;
+      if (J.phase === 'listen') {
+        v = J.an ? (buf[Math.min(buf.length - 1, Math.floor(i * buf.length / bars.length))] || 0) / 255 : 0.2 + 0.12 * Math.sin(ts / 300 + i * 0.5);
+        v = 0.08 + v * 0.92;
+      } else if (J.phase === 'think') {
+        v = 0.16 + 0.2 * Math.abs(Math.sin(ts / 380 + i * 0.42));
+      } else if (J.phase === 'speak') {
+        v = 0.24 + 0.6 * Math.abs(Math.sin(ts / 150 + i * 0.7) * Math.sin(ts / 610 + i * 0.21));
+      } else if (J.phase === 'error') {
+        v = 0.1 + 0.05 * Math.sin(ts / 700 + i * 0.4);
+      } else {
+        v = 0.12 + 0.1 * Math.abs(Math.sin(ts / 900 + i * 0.3));
+      }
+      bars[i].style.transform = 'scaleY(' + v.toFixed(3) + ')';
+      bars[i].style.opacity = (0.3 + v * 0.7).toFixed(2);
+    }
+    J.raf = requestAnimationFrame(visual);
   }
 
   function bargeIn() {
@@ -1653,7 +1659,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     J.on = false;
     clearInterval(J.think);
     if (J.rec) { try { J.rec.onend = null; J.rec.stop(); } catch (e) {} J.rec = null; }
-    if (J.raf) { cancelAnimationFrame(J.raf); J.raf = 0; }
+    if (!onScreen() && J.raf) { cancelAnimationFrame(J.raf); J.raf = 0; J.vis = false; }
     if (J.stream) { J.stream.getTracks().forEach(function (t) { t.stop(); }); J.stream = null; }
     if (J.ac) { try { J.ac.close(); } catch (e) {} J.ac = null; }
     J.an = null;
@@ -1693,8 +1699,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   window.OS = window.OS || {};
   window.OS.jarvis = {
     start: start, stop: stop, onReply: onReply, openStatus: openStatus, screen: screen,
-    reply: replyLine, light: lightAgent,
-    autoStart: function () { if (!J.on) start(); },
+    reply: replyLine, light: lightAgent, phase: function (p) { setPhase(p); },
+    autoStart: function () { if (!J.vis) { J.vis = true; J.raf = requestAnimationFrame(visual); } if (!J.on) start(); },
     isOn: function () { return J.on; }
   };
   document.addEventListener('click', function (e) {
