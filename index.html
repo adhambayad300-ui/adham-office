@@ -2429,7 +2429,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v7.2';
+  var BUILD = 'v7.3';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2484,16 +2484,46 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if ((path === '/chat' || path === '/assign') && CFG.apiBase) {
       return fetch(String(CFG.apiBase).replace(/\/$/, '') + path, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'x-office-pass': pass() },
         body: (opts && opts.body) || '{}',
         cache: 'no-store'
       }).then(function (res) {
+        if (res.status === 401) return { ok: false, status: 'locked', error: 'locked' };
+        if (res.status === 429) return { ok: false, status: 'failed', error: 'slow_down' };
         return res.json().catch(function () { return { ok: false, status: 'failed', error: 'HTTP ' + res.status }; });
       });
     }
     return Promise.reject(new Error('readonly'));
   }
   function setText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
+
+
+  /* ---------- passphrase gate (the code lives only in the Worker) ---------- */
+  function pass() { try { return localStorage.getItem('os.pass') || ''; } catch (e) { return ''; } }
+  function setPass(v) { try { localStorage.setItem('os.pass', v); } catch (e) {} }
+  function gate(msg) {
+    var old = document.getElementById('gate');
+    if (old) { var m0 = document.getElementById('gate-msg'); if (m0 && msg) m0.textContent = msg; return; }
+    var d = document.createElement('div');
+    d.id = 'gate';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 28%,#191411,#06070a 72%);display:flex;align-items:center;justify-content:center;padding:24px';
+    d.innerHTML = '<div style="max-width:330px;width:100%;text-align:center">' +
+      '<div style="font-size:12px;letter-spacing:.34em;color:#c8a45c;margin-bottom:12px">AUTO.AI / OFFICE</div>' +
+      '<div style="font-size:20px;color:#f3ede2;margin-bottom:8px">رمز الدخول</div>' +
+      '<div id="gate-msg" style="font-size:12.5px;color:#8c8578;min-height:18px;margin-bottom:16px">' + esc(msg || 'اكتب الرمز اللي وصلك') + '</div>' +
+      '<input id="gate-in" type="password" autocomplete="current-password" placeholder="••••" style="width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f3ede2;font-size:17px;text-align:center;outline:none">' +
+      '<button id="gate-go" style="margin-top:12px;width:100%;padding:14px;border-radius:14px;border:0;background:linear-gradient(180deg,#f5c25a,#d9a03c);color:#1a1206;font-size:15px;font-weight:700">ادخل</button>' +
+      '</div>';
+    document.body.appendChild(d);
+    var go = function () {
+      var v = (document.getElementById('gate-in').value || '').trim();
+      if (!v) return;
+      setPass(v); d.remove(); load(true);
+    };
+    document.getElementById('gate-go').onclick = go;
+    document.getElementById('gate-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    document.getElementById('gate-in').focus();
+  }
 
   /* ---------- chat store (browser-local; the state file stays static) ---------- */
   function chatStore() {
@@ -2528,6 +2558,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       method: 'POST',
       body: JSON.stringify({ agent: agentId, text: text, history: history })
     }).then(function (r) {
+      if (r && r.status === 'locked') { gate('الرمز غلط — جرب تاني'); }
       if (r && r.ok && r.reply) {
         pushMsg(agentId, { role: 'agent', text: r.reply, ts: hm(), status: 'answered', model: r.model });
       } else {
@@ -2959,6 +2990,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     window.OS.chat = chat;
     /* replies come back from the Worker in the same request, so nothing polls after a send */
     window.OS.catchUp = function () {};
+    if (!pass()) gate();
     route();
     load(true);
   }
