@@ -558,7 +558,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 .j-who{ color:var(--ink); font-weight:600 }
 .j-time{ color:var(--jv-acc); font-variant-numeric:tabular-nums; min-width:34px; text-align:right }
 
-.j-say{ font-size:clamp(15px,1.5vw,18px); line-height:1.85; text-align:center; color:var(--ink);
+.j-say{ margin-top:2px; padding-top:6px; font-size:clamp(15px,1.5vw,18px); line-height:1.85; text-align:center; color:var(--ink);
   min-height:2.6em; max-height:5.4em; overflow:auto; padding:0 12px; transition:opacity .3s ease }
 .jv-type{ display:flex; gap:8px; align-items:center; width:min(520px,94%); margin:2px auto 0 }
 .jv-type input{ flex:1; min-width:0; height:38px; padding:0 14px; border-radius:12px; font:inherit; font-size:12.5px;
@@ -644,12 +644,12 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     padding:12px 12px calc(18px + env(safe-area-inset-bottom)) }
   .jv-top{ grid-column:1/2; position:sticky; top:0; z-index:5; padding:4px 0 8px;
     background:linear-gradient(180deg, var(--bg) 62%, transparent) }
-  .jv-stage{ grid-template-rows:auto auto auto auto auto auto auto }
+  .jv-stage{ grid-template-rows:auto auto auto auto auto auto auto; gap:14px }
   .jv .j-wave{ height:44px }
   .jv-tl{ max-height:none; overflow:visible }
   .jv-side{ grid-template-rows:auto auto }
   .jv-feed{ max-height:34vh }
-  .j-say{ font-size:15.5px }
+  .j-say{ font-size:15.5px; line-height:1.75 }
 }
 @media (prefers-reduced-motion:reduce){
   .orb .ring,.jv-mark,.jv-dot{ animation:none !important }
@@ -681,7 +681,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v5.4</span>
+    <span class="build" id="build">v5.5</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -2424,7 +2424,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 </script>
 <script>
 (function () {
-  var BUILD = 'v5.4';
+  var BUILD = 'v5.5';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
