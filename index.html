@@ -701,6 +701,7 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
   header::-webkit-scrollbar, .topbar::-webkit-scrollbar{ display:none }
   .tbtn{ flex:0 0 auto }
   .hero{ padding:16px !important; }
+  .hero{ cursor:pointer }
   .hero .hero-art{ opacity:.16; }
   .hero > *:not(.hero-art){ position:relative; z-index:1; }
   .hero .hero-art svg{ filter:saturate(.7) }
@@ -2619,8 +2620,10 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
       r.replies.slice().reverse().forEach(function (m) {
         if (!m || seen[m.id]) return;
         seen[m.id] = 1;
-        pushMsg(m.agent || 'manager', { role: 'agent', text: m.text, ts: hm(), status: 'answered', kind: 'bridge' });
-        repaint(m.agent || 'manager');
+        var rid = m.agent || 'manager';
+        pushMsg(rid, { role: 'agent', text: m.text, ts: hm(), status: 'answered', kind: 'bridge' });
+        repaint(rid);
+        if (!(S.view.name === 'room' && S.view.agent === rid)) toast('وصل رد من برق', 'good');
       });
     }).catch(function () {});
   }
@@ -2807,7 +2810,7 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
     for (var i = 0; i < agents.length; i++) { if (agents[i].id === (d.manager || 'manager')) manager = agents[i]; else team.push(agents[i]); }
     var html = '<section class="view" data-view="office"><div class="hall"><div>';
     if (manager) {
-      html += '<div class="hero">' + heroArt() + '<div class="hero-top">' + avatarHTML(manager) + '<div><h1>' + esc(manager.name) + '</h1><div class="sub">' + esc(manager.role) + ' · بيدير ' + team.length + ' وكلاء</div></div><div id="hero-status">' + statusHTML(manager) + '</div></div>';
+      html += '<div class="hero" data-act="room" data-id="' + esc(manager.id) + '" data-agent="' + esc(manager.id) + '" style="cursor:pointer">' + heroArt() + '<div class="hero-top">' + avatarHTML(manager) + '<div><h1>' + esc(manager.name) + '</h1><div class="sub">' + esc(manager.role) + ' · بيدير ' + team.length + ' وكلاء</div></div><div id="hero-status">' + statusHTML(manager) + '</div></div>';
       html += '<div class="tagline">' + esc(manager.tagline || '') + '</div>';
       html += '<div class="kpis"><div class="kpi"><b id="kpi-working">0</b><span>شغالين</span></div><div class="kpi"><b id="kpi-waiting">0</b><span>مستنيين رد</span></div><div class="kpi"><b id="kpi-tasks">0</b><span>تاسكات مفتوحة</span></div></div></div>';
     }
