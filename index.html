@@ -837,6 +837,13 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
 .hall::before, .hall::after{ display:none !important; }
 .card .nm{ font-size:16.5px !important; white-space:nowrap; }
 </style>
+<style id="polish5">
+.card .row{ display:flex !important; align-items:center !important; gap:10px !important; }
+.card .st-slot{ position:static !important; inset:auto !important; transform:none !important; margin-inline-start:auto; }
+.card .st{ transform:none !important; }
+.card .nm{ white-space:nowrap; }
+.hall{ background:none !important; }
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -2862,7 +2869,11 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
       body: JSON.stringify({ agent: agentId, text: text, history: history })
     }).then(function (r) {
       thinking(agentId, false);
-      if (r && r.status === 'locked') { gate('الرمز غلط — جرب تاني'); }
+      if (r && r.status === 'locked') { gate('الرمز غلط — جرب تاني'); return r; }
+      if (r && r.error === 'slow_down') {
+        toast('استنى شوية — في طلبات كتير في الدقيقة، جرب بعد نص دقيقة', 'bad');
+        return r;
+      }
       if (r && r.ok && r.reply) {
         pushMsg(agentId, { role: 'agent', text: r.reply, ts: hm(), status: 'answered', model: r.model });
       } else {
