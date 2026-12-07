@@ -496,7 +496,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v4.0</span>
+    <span class="build" id="build">v4.1</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -1228,7 +1228,6 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
       startMeter(stream);
       if (!SR) {
         toast('المتصفح مش بيعرف يحوّل الكلام لنص — سجّل وهيبعت لوحده', 'bad');
-        if (window.OS && OS.startCall) OS.startCall();
         return;
       }
       var rec = new SR();
@@ -1256,8 +1255,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
       try { rec.start(); } catch (e) {}
     }).catch(function (e) {
       var n = (e && e.name) || '';
-      paint('listen', 'المايك مش متاح', n === 'NotAllowedError' ? 'الصلاحية مرفوضة — افتحها من إعدادات الموقع' : 'مفيش مايك متاح — استخدم "ارفع تسجيل"');
-      if (window.OS && OS.startCall) OS.startCall();
+      paint('listen', 'المايك مش متاح', n === 'NotAllowedError' ? 'الصلاحية مرفوضة — افتحها من إعدادات الموقع' : 'مفيش مايك متاح — استخدم "ارفع تسجيل" من أوضة الوكيل');
     });
   }
 
@@ -1916,7 +1914,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
 </script>
 <script>
 (function () {
-  var BUILD = 'v4.0';
+  var BUILD = 'v4.1';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
