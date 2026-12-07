@@ -655,7 +655,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   .orb .ring,.jv-mark,.jv-dot{ animation:none !important }
 }
 </style>
-<script>(function(){var local=/adhamn8n\.duckdns\.org$/.test(location.hostname)||location.hostname==="";var base=local?"":"https://adhamn8n.duckdns.org";window.OFFICE_CONFIG={apiBase:(local?"":"https://adhamn8n.duckdns.org")+"/webhook/os",base:base,token:"",demo:false};window.OS_BASE=base;})();</script>
+<script>(function(){window.OFFICE_CONFIG={apiBase:"",base:"",token:"",demo:false,stateUrl:"state.json",readonly:true};window.OS_BASE="";})();</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -681,7 +681,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v6.1</span>
+    <span class="build" id="build">v7.0</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -1654,6 +1654,10 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   }
 
   function send(text) {
+    if (window.OFFICE_CONFIG && OFFICE_CONFIG.readonly) {
+      banner('الشاشة بتعرض الحالة بس — المخ مش متوصل، مفيش إرسال');
+      return;
+    }
     var r = routeOf(text);
     var all = r && r.mode === 'all';
     if (all) J.agent = 'manager';
@@ -2428,7 +2432,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v6.1';
+  var BUILD = 'v7.0';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2472,15 +2476,15 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   function icon(key) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[key] || ICONS.chat) + '</svg>';
   }
-  function api(path, opts) {
-    opts = opts || {};
-    var headers = { 'Content-Type': 'application/json' };
-    if (CFG.token) headers['x-office-token'] = CFG.token;
-    return fetch(API + path, { method: opts.method || 'GET', headers: headers, body: opts.body, cache: 'no-store' }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      if ((opts.method || 'GET').toUpperCase() !== 'GET' && window.OS && OS.catchUp) OS.catchUp(2);
-      return res.json();
-    });
+  /* The office reads one static JSON file from its own origin. Nothing here talks to n8n. */
+  function api(path) {
+    if (path === '/state') {
+      return fetch(CFG.stateUrl || 'state.json', { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      });
+    }
+    return Promise.reject(new Error('readonly'));
   }
   function setText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
 
