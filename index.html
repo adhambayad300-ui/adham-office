@@ -655,7 +655,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   .orb .ring,.jv-mark,.jv-dot{ animation:none !important }
 }
 </style>
-<script>(function(){window.OFFICE_CONFIG={apiBase:"",base:"",token:"",demo:false,stateUrl:"state.json",readonly:true};window.OS_BASE="";})();</script>
+<script>(function(){window.OFFICE_CONFIG={apiBase:"https://adham-office-brain.adham-autoo.workers.dev",base:"",token:"",demo:false,stateUrl:"state.json",readonly:false};window.OS_BASE="";})();</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -1673,14 +1673,11 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     }, 500);
     if (window.OS && OS.catchUp) OS.catchUp(2);
     if (all) {
-      fetch((window.OS_BASE || '') + '/webhook/os-meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: 'manager', text: '[GARVIS · المجلس] ' + text, mode: 'all' }), cache: 'no-store' }).catch(function () {});
+      if (window.OS && OS.chat) OS.chat('manager', '[GARVIS · المجلس] ' + text).catch(function () {});
       return;
     }
-    var api = C().api;
     var tagged = '[GARVIS · ' + nameOf(J.agent) + '] ' + text;
-    var body = JSON.stringify({ agent: J.agent, text: tagged });
-    if (api) api('/chat', { method: 'POST', body: body }).catch(function () {});
-    else fetch((window.OS_BASE || '') + '/webhook/os/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).catch(function () {});
+    if (window.OS && OS.chat) OS.chat(J.agent, tagged).catch(function () {});
   }
 
   function onReply() {
@@ -2432,7 +2429,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v7.0';
+  var BUILD = 'v7.1';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2477,16 +2474,74 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[key] || ICONS.chat) + '</svg>';
   }
   /* The office reads one static JSON file from its own origin. Nothing here talks to n8n. */
-  function api(path) {
+  function api(path, opts) {
     if (path === '/state') {
       return fetch(CFG.stateUrl || 'state.json', { cache: 'no-store' }).then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       });
     }
+    if ((path === '/chat' || path === '/assign') && CFG.apiBase) {
+      return fetch(String(CFG.apiBase).replace(/\/$/, '') + path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: (opts && opts.body) || '{}',
+        cache: 'no-store'
+      }).then(function (res) {
+        return res.json().catch(function () { return { ok: false, status: 'failed', error: 'HTTP ' + res.status }; });
+      });
+    }
     return Promise.reject(new Error('readonly'));
   }
   function setText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
+
+  /* ---------- chat store (browser-local; the state file stays static) ---------- */
+  function chatStore() {
+    try { return JSON.parse(localStorage.getItem('os.chats') || '{}'); } catch (e) { return {}; }
+  }
+  function persistChats() {
+    try { localStorage.setItem('os.chats', JSON.stringify((S.data && S.data.chats) || {})); } catch (e) {}
+  }
+  function hist(id) {
+    var arr = (S.data && S.data.chats && S.data.chats[id]) || [];
+    return arr.slice(-8).map(function (m) { return { role: m.role === 'user' ? 'user' : 'assistant', text: m.text }; });
+  }
+  function pushMsg(id, m) {
+    if (!S.data) return;
+    S.data.chats = S.data.chats || {};
+    var arr = S.data.chats[id] = S.data.chats[id] || [];
+    m.msgId = 'm' + Date.now() + Math.floor(Math.random() * 1000);
+    arr.push(m);
+    if (arr.length > 80) S.data.chats[id] = arr.slice(-80);
+    persistChats();
+  }
+  function repaint(id) {
+    if (S.view.name === 'room' && S.view.agent === id) patchStream(id);
+    else { S.viewKey = ''; renderShell(); }
+  }
+  function chat(agentId, text, isAssign) {
+    if (!CFG.apiBase) return Promise.reject(new Error('no-brain'));
+    var history = hist(agentId);
+    pushMsg(agentId, { role: 'user', text: (isAssign ? 'تاسك: ' : '') + text, ts: hm(), status: 'answered' });
+    repaint(agentId);
+    return api(isAssign ? '/assign' : '/chat', {
+      method: 'POST',
+      body: JSON.stringify({ agent: agentId, text: text, history: history })
+    }).then(function (r) {
+      if (r && r.ok && r.reply) {
+        pushMsg(agentId, { role: 'agent', text: r.reply, ts: hm(), status: 'answered', model: r.model });
+      } else {
+        pushMsg(agentId, {
+          role: 'agent',
+          text: 'مش قادر أرد دلوقتي: ' + ((r && (r.error || r.status)) || 'المخ مردش'),
+          ts: hm(),
+          status: 'failed'
+        });
+      }
+      repaint(agentId);
+      return r;
+    });
+  }
 
   function toast(msg, kind) {
     var t = $('#toast'); if (!t) return;
@@ -2506,7 +2561,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       b.hidden = false; return;
     }
     var brain = (S.data && S.data.brain) || null;
-    if (S.data && brain && brain.connected === false) {
+    if (!CFG.apiBase || (S.data && brain && brain.connected === false)) {
       b.className = 'banner warn';
       b.innerHTML = '<span>المخ مش متوصل — الرسايل والتاسكات مش هتتبعت لحد ما الربط يرجع</span>';
       b.hidden = false; return;
@@ -2532,6 +2587,9 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       var first = !S.data;
       S.lat = Date.now() - t0;
       S.fails = 0;
+      var lc = chatStore();
+      d.chats = d.chats || {};
+      Object.keys(lc).forEach(function (k) { d.chats[k] = lc[k]; });
       S.data = d; S.conn = 'ok'; S.err = null;
       banner();
       if (first) { S.viewKey = ''; renderShell(); } else { patch(); }
@@ -2550,7 +2608,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     var brain = (S.data && S.data.brain) || {};
     if (S.conn === 'offline') { dot.className = 'dot bad'; setText(txt, 'السيرفر مش راد'); }
     else if (S.conn === 'loading') { dot.className = 'dot warn live'; setText(txt, 'بوصّل…'); }
-    else if (brain.connected === false) { dot.className = 'dot warn'; setText(txt, 'المخ مش متوصل'); }
+    else if (!CFG.apiBase || brain.connected === false) { dot.className = 'dot warn'; setText(txt, 'المخ مش متوصل'); }
     else { dot.className = 'dot ok live'; setText(txt, 'متوصل ببرق'); }
     setText($('#clock'), hm());
     setText($('#build'), BUILD);
@@ -2741,7 +2799,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     var chats = (S.data && S.data.chats) || {};
     var arr = chats[id] || [];
     if (!arr.length) {
-      if (!st.querySelector('.empty')) st.innerHTML = '<div class="empty">لسه مفيش كلام في الأوضة دي.<br>اكتب تحت وهيوصل لـ' + esc(nameOf(id)) + ' على واتساب من رقمك، ورده هيرجع هنا.</div>';
+      if (!st.querySelector('.empty')) st.innerHTML = '<div class="empty">لسه مفيش كلام في الأوضة دي.<br>اكتب تحت و' + esc(nameOf(id)) + ' هيرد عليك هنا.</div>';
       return;
     }
     var empty = st.querySelector('.empty'); if (empty) empty.remove();
@@ -2788,34 +2846,26 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if (!text || S.busy) return;
     if (S.view.name === 'meet' && window.OS && OS.meetSend) { if (OS.meetSend(text)) return; }
     var id = currentAgent();
-    var brain = (S.data && S.data.brain) || {};
-    if (S.data && brain.connected === false) { toast('المخ مش متوصل — الرسالة مش هتتبعت', 'bad'); return; }
+    if (!CFG.apiBase) { toast('المخ مش متوصل — الرسالة مش هتتبعت', 'bad'); return; }
     setBusy(true);
-    if (S.view.name === 'room' && S.el.stream) {
-      var temp = document.createElement('div');
-      temp.className = 'msg user';
-      temp.innerHTML = '<div><div class="bub">' + esc(text) + '</div><div class="meta"><span>' + hm() + '</span><span class="badge wait">بيتبعت…</span></div></div>';
-      S.el.stream.appendChild(temp);
-      S.el.stream.scrollTop = S.el.stream.scrollHeight;
-    }
-    api('/chat', { method: 'POST', body: JSON.stringify({ agent: id, text: text }) }).then(function (r) {
-      if (r && r.status === 'not-connected') toast('المخ مش متوصل — الرسالة مابعتتش', 'bad');
-      else if (r && r.status === 'failed') toast('فشل الإرسال' + (r.error ? ': ' + r.error : ''), 'bad');
-      else toast('اتبعثت لـ' + nameOf(id) + ' على واتساب — رده هيظهر هنا', 'good');
-      return load(true);
-    }).catch(function (e) { toast('مش عارف أبعت: ' + ((e && e.message) || e), 'bad'); }).then(function () { setBusy(false); });
+    chat(id, text).then(function (r) {
+      if (r && r.ok) toast(nameOf(id) + ' رد', 'good');
+      else toast('المخ مردش: ' + ((r && r.error) || 'مشكلة'), 'bad');
+    }).catch(function (e) {
+      toast('مش عارف أبعت: ' + ((e && e.message) || e), 'bad');
+    }).then(function () { setBusy(false); });
   }
 
   function doAssign(id) {
     var ta = $('#assign-text');
     var text = ta ? String(ta.value || '').trim() : '';
     if (!text) { toast('اكتب التاسك الأول', 'bad'); return; }
-    api('/assign', { method: 'POST', body: JSON.stringify({ agent: id, text: text }) }).then(function (r) {
-      if (ta) ta.value = '';
-      var box = $('#assign'); if (box) box.classList.remove('open');
-      if (r && r.ok) toast('التاسك اتبعت للمخ باسم ' + nameOf(id) + ' — هيشتغل عليه ويرد هنا', 'good');
-      else toast('التاسك اتسجل بس مابعتش: ' + ((r && r.relay && r.relay.error) || 'مشكلة في المخ'), 'bad');
-      return load(true);
+    if (!CFG.apiBase) { toast('المخ مش متوصل', 'bad'); return; }
+    var box = $('#assign'); if (box) box.classList.remove('open');
+    if (ta) ta.value = '';
+    chat(id, text, true).then(function (r) {
+      if (r && r.ok) toast(nameOf(id) + ' استلم التاسك', 'good');
+      else toast('التاسك مابعتش: ' + ((r && r.error) || 'مشكلة في المخ'), 'bad');
     }).catch(function (e) { toast('مش عارف أسند: ' + ((e && e.message) || e), 'bad'); });
   }
 
@@ -2899,17 +2949,9 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     });
     window.OS = window.OS || {};
     window.OS.refresh = function () { return load(true); };
-    window.OS.catchUp = function (n) {
-      var left = n || 3;
-      (function step() {
-        if (left-- <= 0) return;
-        setTimeout(function () {
-          if (document.hidden) { left = 0; return; }
-          load(false);
-          step();
-        }, 30000);
-      })();
-    };
+    window.OS.chat = chat;
+    /* replies come back from the Worker in the same request, so nothing polls after a send */
+    window.OS.catchUp = function () {};
     route();
     load(true);
   }
