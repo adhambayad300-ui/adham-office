@@ -467,7 +467,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v3.1</span>
+    <span class="build" id="build">v3.2</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -739,6 +739,39 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
       .catch(function () { return null; });
   }
 
+  var unlocked = false;
+  var pendingRetry = null;
+  var SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YQAAAAA=';
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        var ac = new AC();
+        if (ac.state === 'suspended') ac.resume();
+        var o = ac.createOscillator(), g = ac.createGain();
+        g.gain.value = 0.0001;
+        o.connect(g); g.connect(ac.destination);
+        o.start(); o.stop(ac.currentTime + 0.02);
+      }
+    } catch (e) {}
+    try { var a = new Audio(SILENT); var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    if (pendingRetry) { var n = pendingRetry; pendingRetry = null; setTimeout(function () { playNode(n); }, 60); }
+  }
+  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
+    document.addEventListener(ev, unlock, { capture: true, passive: true });
+  });
+  function blocked(node) {
+    var btn = node.querySelector('.vplay');
+    var box = node.querySelector('.vmsg');
+    if (btn) btn.innerHTML = icoPlay();
+    if (box) box.classList.remove('playing');
+    pendingRetry = node;
+    var hint = node.querySelector('.vhint');
+    if (!hint) { hint = document.createElement('div'); hint.className = 'vhint'; node.appendChild(hint); }
+    hint.textContent = unlocked ? 'دوس على زرار التشغيل' : 'دوس أي حتة في الصفحة مرة واحدة — الصوت هيتشغل بعدها لوحده';
+  }
   document.addEventListener('pointerdown', function () { window.__touched = true; }, { capture: true, once: true });
   document.addEventListener('keydown', function () { window.__touched = true; }, { capture: true, once: true });
   function playNode(node) {
@@ -749,12 +782,10 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
     var m = { mediaId: box ? box.getAttribute('data-mid') : '' };
     var go = function () {
       var p = audio.play();
-      if (p && p.catch) p.catch(function () {
-        if (btn) btn.innerHTML = icoPlay();
-        if (box) box.classList.remove('playing');
-        var hint = node.querySelector('.vhint');
-        if (!hint) { hint = document.createElement('div'); hint.className = 'vhint'; hint.textContent = 'المتصفح منع التشغيل التلقائي — دوس على زرار التشغيل'; node.appendChild(hint); }
-      });
+      if (p && p.then) p.then(function () {
+        var h = node.querySelector('.vhint'); if (h) h.remove();
+      }).catch(function () { blocked(node); });
+      else if (p && p.catch) p.catch(function () { blocked(node); });
     };
     if (audio.getAttribute('data-src')) { go(); }
     else if (m.mediaId) { fetchMedia(m.mediaId).then(function (u) { if (u) { setSrc(audio, u); go(); } }); }
@@ -1645,7 +1676,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
 </script>
 <script>
 (function () {
-  var BUILD = 'v3.1';
+  var BUILD = 'v3.2';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
