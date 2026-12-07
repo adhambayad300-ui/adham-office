@@ -403,7 +403,7 @@ body.is-hidden *{animation-play-state:paused!important}
 
 /* ---------- depth v3 ---------- */
 :root{ --brass:#c9a45a; --brass2:#f0d08a; --keylight:rgba(255,214,140,.10); }
-body{ font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,system-ui,-apple-system,sans-serif; }
+body{ font-family:"Cairo","Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif; }
 .hall,.room-wrap{ position:relative; }
 .hall::before{ content:""; position:absolute; inset:-10% -6% auto; height:62%; background:radial-gradient(60% 50% at 50% 0%, var(--keylight), transparent 70%); pointer-events:none; z-index:0; }
 .hall::after{ content:""; position:absolute; inset:auto 0 -18%; height:46%; pointer-events:none; z-index:0;
@@ -656,6 +656,45 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 }
 </style>
 <script>(function(){window.OFFICE_CONFIG={apiBase:"https://adham-office-brain.adham-autoo.workers.dev",base:"",token:"",demo:false,stateUrl:"state.json",readonly:false};window.OS_BASE="";})();</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="designpass">
+/* ---- v8.0 design pass ---- */
+:root{ --r-sm:10px; --r-md:16px; --r-lg:22px; --r-xl:28px; --gap:14px;
+       --accent:#f6c667; --accent-2:#e2a63c; --glass:rgba(255,255,255,.055); --line:rgba(255,255,255,.09); }
+body{ letter-spacing:0; -webkit-font-smoothing:antialiased; }
+.msg{ animation:msgIn .26s cubic-bezier(.22,.61,.36,1) both; margin-bottom:var(--gap); }
+@keyframes msgIn{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+.msg .bub{ border-radius:var(--r-lg); padding:13px 17px; line-height:1.85; font-size:15px;
+           box-shadow:0 10px 30px rgba(0,0,0,.22); border:1px solid var(--line); max-width:min(78%,640px); }
+.msg.user .bub{ background:linear-gradient(180deg,var(--accent),var(--accent-2)); color:#221704; border-color:transparent; font-weight:600; }
+.msg.agent .bub{ background:var(--glass); backdrop-filter:blur(8px); }
+.msg .meta{ font-size:11.5px; opacity:.62; margin-top:6px; letter-spacing:.2px; }
+.msg .badge{ border-radius:999px; padding:2px 9px; font-size:10.5px; font-weight:600; }
+.msg .badge.wait{ animation:pulse 1.4s ease-in-out infinite; }
+@keyframes pulse{ 0%,100%{opacity:.55} 50%{opacity:1} }
+.stream{ padding:22px 18px 12px; gap:var(--gap); scroll-behavior:smooth; }
+.stream .empty{ border-radius:var(--r-xl); padding:26px 22px; line-height:1.9; }
+.composer .inner{ border-radius:var(--r-xl); border:1px solid var(--line); background:rgba(10,12,18,.72);
+                  backdrop-filter:blur(14px); box-shadow:0 16px 44px rgba(0,0,0,.34); padding:7px 9px; }
+#cmd-in{ padding:11px 8px; font-size:15px; }
+.composer .send{ border-radius:999px; padding:10px 18px; font-weight:700; transition:transform .16s ease, filter .16s ease; }
+.composer .send:hover{ transform:translateY(-1px); filter:brightness(1.06); }
+.composer .send:active{ transform:translateY(0) scale(.98); }
+button, .room, .card, .tile{ transition:background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.screen, .view{ animation:fadeIn .22s ease both; }
+@keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+@media (max-width:560px){
+  .stream{ padding:16px 12px 8px; }
+  .msg .bub{ max-width:88%; font-size:14.5px; padding:12px 15px; border-radius:18px; }
+  .composer .inner{ border-radius:22px; }
+  .composer .send{ padding:10px 14px; }
+  .composer .send span{ display:none; }
+}
+@media (prefers-reduced-motion:reduce){ .msg,.screen,.view{ animation:none !important } .composer .send{ transition:none } }
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -1097,7 +1136,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   }
 
   function pickVoice(agentId, p) {
-    var pool = S.pool.ar.length ? S.pool.ar : S.pool.any;
+    var pool = S.pool.ar; /* Arabic only — an English voice reading Arabic is worse than silence */
     if (!pool.length) return null;
     var wantF = p.g === 'f';
     var male = [], female = [];
@@ -1119,7 +1158,17 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     var p = profileFor(item.agent);
     var u = new SpeechSynthesisUtterance(item.text);
     var v = pickVoice(item.agent, p);
-    if (v) u.voice = v;
+    if (!v) {
+      S.busy = false;
+      if (!S.noArabic) {
+        S.noArabic = true;
+        var cc = C();
+        if (cc.toast) cc.toast('مفيش صوت عربي على الجهاز — ضيف صوت عربي من إعدادات ويندوز: Settings > Time & Language > Speech > Add voices > Arabic (Egypt). الرد نصي هنا لحد ما تضيفه', 'bad');
+      }
+      setTimeout(pump, 30);
+      return;
+    }
+    u.voice = v;
     u.lang = v ? v.lang : 'ar-EG';
     u.pitch = Math.max(0.1, Math.min(2, p.pitch));
     u.rate = Math.max(0.5, Math.min(2, p.rate));
@@ -2453,7 +2502,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v7.5';
+  var BUILD = 'v8.0';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2505,7 +2554,15 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
         return res.json();
       });
     }
-    if ((path === '/chat' || path === '/assign') && CFG.apiBase) {
+    if (path === '/inbox' && CFG.apiBase) {
+      return fetch(String(CFG.apiBase).replace(/\/$/, '') + '/inbox', {
+        headers: { 'x-office-pass': pass() }, cache: 'no-store'
+      }).then(function (res) {
+        if (res.status === 401) return { ok: false, status: 'locked' };
+        return res.json().catch(function () { return { ok: false }; });
+      });
+    }
+    if ((path === '/chat' || path === '/assign' || path === '/escalate') && CFG.apiBase) {
       return fetch(String(CFG.apiBase).replace(/\/$/, '') + path, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-office-pass': pass() },
@@ -2521,6 +2578,40 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   }
   function setText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
 
+
+  /* ---------- the bridge to برق ---------- */
+  function escalate(text) {
+    var id = currentAgent();
+    if (!CFG.apiBase) { toast('المخ مش متوصل', 'bad'); return; }
+    pushMsg(id, { role: 'user', text: '→ برق: ' + text, ts: hm(), status: 'sending' });
+    repaint(id);
+    api('/escalate', { method: 'POST', body: JSON.stringify({ agent: id, text: text }) }).then(function (r) {
+      if (r && r.ok) {
+        pushMsg(id, { role: 'agent', text: 'اتبعتت لبرق. رده هيظهر هنا أول ما يوصل.', ts: hm(), status: 'waiting', kind: 'bridge' });
+        toast('وصلت لبرق', 'good');
+      } else {
+        pushMsg(id, { role: 'agent', text: 'مابعتتش لبرق: ' + ((r && r.error) || 'مشكلة'), ts: hm(), status: 'failed', kind: 'bridge' });
+        toast('مابعتتش لبرق', 'bad');
+      }
+      repaint(id);
+    }).catch(function (e) {
+      pushMsg(id, { role: 'agent', text: 'مابعتش لبرق: ' + ((e && e.message) || e), ts: hm(), status: 'failed', kind: 'bridge' });
+      repaint(id);
+    });
+  }
+  function pullReplies() {
+    if (!CFG.apiBase) return;
+    api('/inbox').then(function (r) {
+      if (!r || !r.ok || !r.replies || !r.replies.length) return;
+      var seen = S.seenSays || (S.seenSays = {});
+      r.replies.slice().reverse().forEach(function (m) {
+        if (!m || seen[m.id]) return;
+        seen[m.id] = 1;
+        pushMsg(m.agent || 'manager', { role: 'agent', text: m.text, ts: hm(), status: 'answered', kind: 'bridge' });
+        repaint(m.agent || 'manager');
+      });
+    }).catch(function () {});
+  }
 
   /* ---------- passphrase gate (the code lives only in the Worker) ---------- */
   function pass() { try { return localStorage.getItem('os.pass') || ''; } catch (e) { return ''; } }
@@ -2573,15 +2664,23 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if (S.view.name === 'room' && S.view.agent === id) patchStream(id);
     else { S.viewKey = ''; renderShell(); }
   }
+  function thinking(agentId, on) {
+    if (!S.data) return;
+    S.data.pending = (S.data.pending || []).filter(function (p) { return p.agent !== agentId; });
+    if (on) S.data.pending.push({ agent: agentId, status: 'waiting' });
+    repaint(agentId);
+  }
   function chat(agentId, text, isAssign) {
     if (!CFG.apiBase) return Promise.reject(new Error('no-brain'));
     var history = hist(agentId);
     pushMsg(agentId, { role: 'user', text: (isAssign ? 'تاسك: ' : '') + text, ts: hm(), status: 'answered' });
     repaint(agentId);
+    thinking(agentId, true);
     return api(isAssign ? '/assign' : '/chat', {
       method: 'POST',
       body: JSON.stringify({ agent: agentId, text: text, history: history })
     }).then(function (r) {
+      thinking(agentId, false);
       if (r && r.status === 'locked') { gate('الرمز غلط — جرب تاني'); }
       if (r && r.ok && r.reply) {
         pushMsg(agentId, { role: 'agent', text: r.reply, ts: hm(), status: 'answered', model: r.model });
@@ -2649,6 +2748,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       banner();
       if (first) { S.viewKey = ''; renderShell(); } else { patch(); }
       topbar();
+      pullReplies();
     }).catch(function (e) {
       S.lat = Date.now() - t0;
       S.fails = (S.fails || 0) + 1;
@@ -2909,6 +3009,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if (S.view.name === 'meet' && window.OS && OS.meetSend) { if (OS.meetSend(text)) return; }
     var id = currentAgent();
     if (!CFG.apiBase) { toast('المخ مش متوصل — الرسالة مش هتتبعت', 'bad'); return; }
+    if (/^(@برق|برق:|@barq)/i.test(text)) { escalate(text.replace(/^(@برق|برق:|@barq)\s*/i, '')); return; }
     setBusy(true);
     chat(id, text).then(function (r) {
       if (r && r.ok) toast(nameOf(id) + ' رد', 'good');
