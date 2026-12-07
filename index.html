@@ -884,6 +884,29 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
   .brand span{ font-size:9px !important; }
 }
 </style>
+<style id="polish7">
+/* one container width everywhere */
+.view[data-view="room"]{ max-width:1180px !important; margin:0 auto !important; }
+.stream, .composer{ max-width:1180px !important; }
+
+/* room = a place that fills the screen: compact room card, stream takes the rest, composer pinned below */
+.view[data-view="room"]{ display:flex !important; flex-direction:column !important; height:calc(100dvh - 168px) !important; min-height:520px; }
+.view[data-view="room"] .room-wrap{ flex:1 1 auto; min-height:0; align-items:stretch !important; }
+.view[data-view="room"] .room-wrap > div{ min-height:0; }
+.view[data-view="room"] .stream{ flex:1 1 auto; min-height:0; overflow:auto; padding:18px !important; padding-bottom:18px !important; margin:0 !important; }
+.view[data-view="room"] .stream .empty{ margin:auto; max-width:520px; }
+.view[data-view="room"] .scene{ flex:0 0 auto; padding:14px 18px !important; border-radius:20px !important; min-height:0 !important; }
+.view[data-view="room"] .scene .wall,
+.view[data-view="room"] .scene .desk,
+.view[data-view="room"] .scene .resp,
+.view[data-view="room"] .scene .plate{ display:none !important; }
+.view[data-view="room"] .scene .body{ position:static !important; display:flex !important; align-items:center !important; gap:16px !important; flex-wrap:wrap; }
+.view[data-view="room"] .scene .body .info{ flex:1 1 auto; min-width:0; }
+.view[data-view="room"] .scene .body .side{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
+.view[data-view="room"] .scene h1{ font-size:26px !important; margin:0 !important; }
+.view[data-view="room"] .furn, .view[data-view="room"] .furn-row{ display:none !important; }
+.view[data-view="room"] .assign{ margin:0 0 10px !important; }
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
