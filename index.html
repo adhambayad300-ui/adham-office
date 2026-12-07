@@ -681,7 +681,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v6.0</span>
+    <span class="build" id="build">v6.1</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -1667,7 +1667,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       var t = $('j-time');
       if (t) t.textContent = Math.round((Date.now() - J.t0) / 1000) + ' ث';
     }, 500);
-    if (window.OS && OS.catchUp) OS.catchUp(4);
+    if (window.OS && OS.catchUp) OS.catchUp(2);
     if (all) {
       fetch((window.OS_BASE || '') + '/webhook/os-meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: 'manager', text: '[GARVIS · المجلس] ' + text, mode: 'all' }), cache: 'no-store' }).catch(function () {});
       return;
@@ -2428,7 +2428,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v6.0';
+  var BUILD = 'v6.1';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2478,7 +2478,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if (CFG.token) headers['x-office-token'] = CFG.token;
     return fetch(API + path, { method: opts.method || 'GET', headers: headers, body: opts.body, cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      if ((opts.method || 'GET').toUpperCase() !== 'GET' && window.OS && OS.catchUp) OS.catchUp(3);
+      if ((opts.method || 'GET').toUpperCase() !== 'GET' && window.OS && OS.catchUp) OS.catchUp(2);
       return res.json();
     });
   }
@@ -2903,7 +2903,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
           if (document.hidden) { left = 0; return; }
           load(false);
           step();
-        }, 5000);
+        }, 30000);
       })();
     };
     route();
