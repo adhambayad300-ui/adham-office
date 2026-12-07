@@ -681,7 +681,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v5.6</span>
+    <span class="build" id="build">v6.0</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -691,6 +691,9 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   <button class="tbtn" id="btn-meet" data-act="meet">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5.5h16v10H9.5L4 20z"/><path d="M8 9h8M8 12h5"/></svg>
     المجلس
+  </button>
+  <button class="tbtn" id="btn-refresh" data-act="refresh" title="حدّث" aria-label="حدّث">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4.5V10h-5.4"/></svg>
   </button>
   <button class="tbtn" id="btn-jarvis" data-act="jarvis">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3"/><path d="M12 3.8v2M12 18.2v2M3.8 12h2M18.2 12h2"/></svg>
@@ -1664,6 +1667,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       var t = $('j-time');
       if (t) t.textContent = Math.round((Date.now() - J.t0) / 1000) + ' ث';
     }, 500);
+    if (window.OS && OS.catchUp) OS.catchUp(4);
     if (all) {
       fetch((window.OS_BASE || '') + '/webhook/os-meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: 'manager', text: '[GARVIS · المجلس] ' + text, mode: 'all' }), cache: 'no-store' }).catch(function () {});
       return;
@@ -2424,7 +2428,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v5.6';
+  var BUILD = 'v6.0';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2474,6 +2478,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if (CFG.token) headers['x-office-token'] = CFG.token;
     return fetch(API + path, { method: opts.method || 'GET', headers: headers, body: opts.body, cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      if ((opts.method || 'GET').toUpperCase() !== 'GET' && window.OS && OS.catchUp) OS.catchUp(3);
       return res.json();
     });
   }
@@ -2518,6 +2523,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     if (!force && document.hidden) return Promise.resolve();
     if (!force && isTyping()) return Promise.resolve();
     var t0 = Date.now();
+    S.lastLoad = t0;
     return api('/state').then(function (d) {
       var first = !S.data;
       S.lat = Date.now() - t0;
@@ -2845,6 +2851,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     else if (act === 'retry') load(true);
     else if (act === 'meet') { location.hash = '#/meet'; }
     else if (act === 'jarvis') { location.hash = '#/jarvis'; }
+    else if (act === 'refresh') { load(true); }
     else if (act === 'pick') { if (window.OS && OS.meetPick) OS.meetPick(id); }
     else if (act === 'mic') startMic();
     else if (act === 'assign-open') { var box = $('#assign'); if (box) { box.classList.toggle('open'); var ta = $('#assign-text'); if (ta && box.classList.contains('open')) ta.focus(); } }
@@ -2879,14 +2886,26 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       if (!document.hidden) load(false);
     });
     setInterval(function () { setText($('#clock'), hm()); }, 20000);
-    function pollTick() {
-      load(false);
-      var base = (S.view && S.view.name === 'jarvis') ? 400 : 4000;
-      var wait = Math.max(base, Math.min(3000, (S.lat || 0) * 2));
-      if (S.conn === 'offline') wait = Math.max(wait, 2000);
-      setTimeout(pollTick, wait);
-    }
-    setTimeout(pollTick, 4000);
+    /* No background polling. One fetch on load, then only on an explicit user action,
+       on returning to the tab after 30s away, or from a bounded catch-up after a send. */
+    S.lastLoad = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      if (Date.now() - (S.lastLoad || 0) > 30000) load(true);
+    });
+    window.OS = window.OS || {};
+    window.OS.refresh = function () { return load(true); };
+    window.OS.catchUp = function (n) {
+      var left = n || 3;
+      (function step() {
+        if (left-- <= 0) return;
+        setTimeout(function () {
+          if (document.hidden) { left = 0; return; }
+          load(false);
+          step();
+        }, 5000);
+      })();
+    };
     route();
     load(true);
   }
