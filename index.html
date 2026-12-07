@@ -935,6 +935,14 @@ body:has(.view[data-view="room"]){ overflow:hidden; }
   .toast{ top:calc(60px + env(safe-area-inset-top)) !important; font-size:11.5px !important; }
 }
 </style>
+<style id="polish10">
+/* status chip must never be squeezed or clipped in the room card */
+.view[data-view="room"] .scene .body .side > *{ flex:0 0 auto !important; }
+.view[data-view="room"] .scene .st,
+.view[data-view="room"] .scene .st-slot,
+.view[data-view="room"] .scene .st-slot > *{ white-space:nowrap !important; width:auto !important; max-width:none !important; }
+.view[data-view="room"] .scene .body .side{ align-items:center !important; }
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
