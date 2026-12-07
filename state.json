@@ -1,12 +1,12 @@
 {
   "now": "15:13",
-  "generatedAt": "2026-12-07T15:04:22Z",
+  "generatedAt": "2026-12-07T13:13:09Z",
   "source": "live",
   "readonly": false,
   "brain": {
     "connected": true,
     "model": "workers-ai",
-    "note": "المخ على Cloudflare Workers — الردود بترجع هنا فورًا"
+    "note": "المخ على Cloudflare Workers"
   },
   "agents": [
     {
@@ -14,159 +14,80 @@
       "name": "برق",
       "role": "المدير · Manager",
       "tagline": "بيستقبل الطلب ويقسّمه على التيم",
-      "initials": "برق",
-      "icon": "crown",
-      "accent": "#f5b642",
       "status": "working",
-      "progress": 70,
-      "task": "شغال على مكتبك وردود التيم",
-      "note": "صاحي كل أسبوع",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 70
     },
     {
       "id": "youtube",
       "name": "يوتيوب طويل",
       "role": "YouTube Long-form",
       "tagline": "فيديوهات يوتيوب الطويلة: عناوين، وصف، نشر",
-      "initials": "YT",
-      "icon": "play",
-      "accent": "#ff5d5d",
       "status": "idle",
-      "progress": 0,
-      "task": "مفيش تاسك مفتوح",
-      "note": "",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 0
     },
     {
       "id": "social",
       "name": "شورتس وسوشيال",
       "role": "Shorts & Social",
       "tagline": "ريلز وشورتس على إنستجرام وتيك توك وفيسبوك",
-      "initials": "SC",
-      "icon": "spark",
-      "accent": "#ff7ad9",
       "status": "idle",
-      "progress": 0,
-      "task": "مفيش تاسك مفتوح",
-      "note": "",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 0
     },
     {
       "id": "seo",
       "name": "سيو",
       "role": "SEO",
       "tagline": "البحث والكلمات والترتيب",
-      "initials": "SEO",
-      "icon": "search",
-      "accent": "#3ecf8e",
       "status": "idle",
-      "progress": 0,
-      "task": "مفيش تاسك مفتوح",
-      "note": "",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 0
     },
     {
       "id": "outreach",
       "name": "أوت ريتش",
       "role": "Outreach",
       "tagline": "رسائل وأد Leads للعملاء المحتملين",
-      "initials": "OR",
-      "icon": "send",
-      "accent": "#5ac8fa",
       "status": "idle",
-      "progress": 0,
-      "task": "مفيش تاسك مفتوح",
-      "note": "",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 0
     },
     {
       "id": "replies",
       "name": "الردود والكومنتات",
       "role": "Replies & Comments",
       "tagline": "كل كومنت ورسالة على السوشيال",
-      "initials": "RP",
-      "icon": "chat",
-      "accent": "#ffb347",
       "status": "working",
-      "progress": 100,
-      "task": "متابعة كومنتات إنستجرام ويوتيوب",
-      "note": "مفيش حاجة unanswered",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 100
     },
     {
       "id": "design",
       "name": "تصميم",
       "role": "Design",
       "tagline": "واجهات وهوية بصرية",
-      "initials": "DS",
-      "icon": "pen",
-      "accent": "#7c8cff",
       "status": "idle",
-      "progress": 0,
-      "task": "مفيش تاسك مفتوح",
-      "note": "",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 0
     },
     {
       "id": "dev",
       "name": "تطوير",
       "role": "Development",
       "tagline": "كود ومواقع وأنظمة",
-      "initials": "DV",
-      "icon": "code",
-      "accent": "#4da3ff",
       "status": "idle",
-      "progress": 0,
-      "task": "مفيش تاسك مفتوح",
-      "note": "",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 0
     },
     {
       "id": "clients",
       "name": "العملاء",
       "role": "Clients",
-      "tagline": "متابعة ماهر وأحمد فريد و MF و Travelez",
-      "initials": "CL",
-      "icon": "briefcase",
-      "accent": "#35d07f",
+      "tagline": "متابعة حسابات العملاء والمشاريع",
       "status": "idle",
-      "progress": 0,
-      "task": "مفيش تاسك مفتوح",
-      "note": "",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 0
     },
     {
       "id": "study",
       "name": "المذاكرة",
       "role": "Study",
       "tagline": "الثانوية والامتحانات",
-      "initials": "ST",
-      "icon": "book",
-      "accent": "#a98bff",
       "status": "waiting",
-      "progress": 20,
-      "task": "مذاكرة بدأ المذاكرة",
-      "note": "محاضرة النهاردة ١٢",
-      "updatedAt": "2026-12-07T13:13:09Z"
+      "progress": 20
     }
-  ],
-  "events": [
-    {
-      "ts": "15:12",
-      "agent": "manager",
-      "text": "المكتب اتفصل عن n8n وبقى بيقرا ملف حالة من GitHub Pages"
-    },
-    {
-      "ts": "15:10",
-      "agent": "replies",
-      "text": "متابعة كومنتات إنستجرام ويوتيوب شغالة"
-    },
-    {
-      "ts": "15:05",
-      "agent": "study",
-      "text": "مذاكرة بدأ المذاكرة"
-    }
-  ],
-  "chats": {},
-  "pending": []
+  ]
 }
