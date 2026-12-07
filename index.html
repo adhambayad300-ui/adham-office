@@ -587,7 +587,8 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 .ut-h{ display:flex; gap:8px; align-items:baseline; margin-bottom:2px }
 .ut-w{ font-size:11px; color:var(--gold2); font-weight:600 }
 .ut.agent .ut-w{ color:#aab4ff }
-.ut-t2{ font-size:10px; color:var(--dimmer); font-variant-numeric:tabular-nums }
+.ut-r{ font-size:10px; color:var(--dimmer) }
+.ut-t2{ font-size:10px; color:var(--dimmer); font-variant-numeric:tabular-nums; margin-inline-start:auto }
 .ut-t{ font-size:12.5px; line-height:1.7; color:var(--ink) }
 
 /* side */
@@ -673,7 +674,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v5.2</span>
+    <span class="build" id="build">v5.3</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -1297,7 +1298,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   var J = {
     on: false, rec: null, agent: 'manager', interim: '', t0: 0, think: null,
     ac: null, an: null, stream: null, raf: 0, phase: 'idle', mic: false,
-    drops: 0, lastResult: 0, hot: {}, hotUntil: 0, tl: [], feed: [], prev: {}, speaking: false, vis: false, buf: null, lastBarge: 0, seen: {}, seenReady: false, speakT: 0
+    drops: 0, lastResult: 0, hot: {}, hotUntil: 0, tl: [], feed: [], prev: {}, speaking: false, vis: false, buf: null, lastBarge: 0, seen: {}, seenReady: false, speakT: 0, clips: {}, audio: null, retryUrl: ''
   };
   function $(id) { return document.getElementById(id); }
   function esc(s) { return (C().esc || String)(s); }
@@ -1485,14 +1486,16 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   }
 
   /* ---------- session timeline ---------- */
-  function pushUtterance(text, who, kind) {
+  function pushUtterance(text, who, kind, room) {
     J.tl.push({ who: who, text: String(text || ''), kind: kind || 'you', ts: hhmm() });
     if (J.tl.length > 40) J.tl.shift();
     var box = $('j-utter');
     if (!box) return;
     var d = document.createElement('div');
     d.className = 'ut ' + (kind || 'you');
-    d.innerHTML = '<span class="ut-dot"></span><div class="ut-b"><div class="ut-h"><span class="ut-w">' + esc(who) + '</span><span class="ut-t2">' + esc(hhmm()) + '</span></div>' +
+    d.innerHTML = '<span class="ut-dot"></span><div class="ut-b"><div class="ut-h"><span class="ut-w">' + esc(who) + '</span>' +
+      (room ? '<span class="ut-r">' + esc(room) + '</span>' : '') +
+      '<span class="ut-t2">' + esc(hhmm()) + '</span></div>' +
       '<div class="ut-t">' + esc(text) + '</div></div>';
     box.appendChild(d);
     while (box.children.length > 8) box.removeChild(box.firstChild);
@@ -1550,7 +1553,10 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   }
 
   function bargeIn() {
-    if (J.phase === 'speak' && window.OS && OS.stopAudio) { OS.stopAudio(); setPhase('listen'); }
+    if (J.phase !== 'speak') return;
+    if (J.audio) { try { J.audio.pause(); } catch (e) {} }
+    if (window.OS && OS.stopAudio) OS.stopAudio();
+    setPhase('listen');
   }
 
   /* ---------- speaking detection ---------- */
@@ -1649,11 +1655,12 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       if (t) t.textContent = Math.round((Date.now() - J.t0) / 1000) + ' ث';
     }, 500);
     if (all) {
-      fetch((window.OS_BASE || '') + '/webhook/os-meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: 'manager', text: text, mode: 'all' }), cache: 'no-store' }).catch(function () {});
+      fetch((window.OS_BASE || '') + '/webhook/os-meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ agent: 'manager', text: '[جاريس · المجلس] ' + text, mode: 'all' }), cache: 'no-store' }).catch(function () {});
       return;
     }
     var api = C().api;
-    var body = JSON.stringify({ agent: J.agent, text: text });
+    var tagged = '[جاريس · ' + nameOf(J.agent) + '] ' + text;
+    var body = JSON.stringify({ agent: J.agent, text: tagged });
     if (api) api('/chat', { method: 'POST', body: body }).catch(function () {});
     else fetch((window.OS_BASE || '') + '/webhook/os/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).catch(function () {});
   }
@@ -1687,9 +1694,35 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     paint('idle', 'حالة التيم', 'كل وكيل واخد إيه ووصل فين');
   }
 
+  function roomOf(id) {
+    var S = C().S;
+    var meet = S && S.view && S.view.name === 'meet';
+    if (id === 'manager') return 'المجلس';
+    return 'أوضة ' + nameOf(id);
+  }
+
+  /* every clip that lands while the screen is open plays, whichever room it came from */
+  function playClip(mid) {
+    if (!mid || J.clips[mid]) return;
+    J.clips[mid] = 1;
+    fetch((window.OS_BASE || '') + '/webhook/os-media?m=' + encodeURIComponent(mid), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.data) return;
+        var url = 'data:' + (j.mime || 'audio/ogg') + ';base64,' + j.data;
+        var a = new Audio(url);
+        J.audio = a;
+        a.addEventListener('ended', function () { if (J.phase === 'speak') setPhase(J.on ? 'listen' : 'idle'); });
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () { J.retryUrl = url; banner('دوس في أي حتة على الشاشة عشان الصوت يشتغل'); });
+      })
+      .catch(function () {});
+  }
+
   /* ---------- replies drive the speaking state ---------- */
-  function speakPulse(id, text) {
-    if (onScreen()) pushUtterance(text, nameOf(id), 'agent');
+  function speakPulse(id, text, mid) {
+    if (onScreen()) pushUtterance(text, nameOf(id), 'agent', roomOf(id));
+    if (mid) playClip(mid);
     if (J.phase !== 'listen' && J.phase !== 'think' && J.phase !== 'speak') return;
     clearInterval(J.think);
     setPhase('speak');
@@ -1713,7 +1746,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
         var key = id + '|' + String(m.at || m.ts || '') + '|' + String(m.text).slice(0, 24);
         if (J.seen[key]) break;
         J.seen[key] = 1;
-        if (J.seenReady) speakPulse(id, String(m.text));
+        if (J.seenReady) speakPulse(id, String(m.text), m.mediaId || m.mid || '');
         break;
       }
     });
@@ -1734,7 +1767,13 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       else if (J.on && J.phase === 'speak') setPhase('listen');
     }
     if (J.on && !playing && J.phase === 'error' && Date.now() - J.lastResult < 4000) setPhase('listen');
-  }, 900);
+  }, 400);
+
+  document.addEventListener('click', function () {
+    if (!J.retryUrl) return;
+    var u = J.retryUrl; J.retryUrl = '';
+    try { var a = new Audio(u); J.audio = a; a.play(); banner(''); } catch (e) {}
+  }, true);
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && onScreen()) { stop(); location.hash = '#/'; }
@@ -2375,7 +2414,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 </script>
 <script>
 (function () {
-  var BUILD = 'v5.2';
+  var BUILD = 'v5.3';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2822,7 +2861,11 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       if (!document.hidden) load(false);
     });
     setInterval(function () { setText($('#clock'), hm()); }, 20000);
-    setInterval(function () { load(false); }, 4000);
+    function pollTick() {
+      load(false);
+      setTimeout(pollTick, (S.view && S.view.name === 'jarvis') ? 400 : 4000);
+    }
+    setTimeout(pollTick, 4000);
     route();
     load(true);
   }
