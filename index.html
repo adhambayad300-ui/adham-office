@@ -695,6 +695,18 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
 }
 @media (prefers-reduced-motion:reduce){ .msg,.screen,.view{ animation:none !important } .composer .send{ transition:none } }
 </style>
+<style id="mobilefix">
+@media (max-width:560px){
+  header, .topbar{ flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; }
+  header::-webkit-scrollbar, .topbar::-webkit-scrollbar{ display:none }
+  .tbtn{ flex:0 0 auto }
+  .hero{ padding:16px !important; }
+  .hero .hero-art{ opacity:.16; }
+  .hero > *:not(.hero-art){ position:relative; z-index:1; }
+  .hero .hero-art svg{ filter:saturate(.7) }
+  .hero h1, .hero h2{ font-size:20px; line-height:1.5 }
+}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
