@@ -953,7 +953,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   function fetchMedia(id) {
     if (MC[id]) return Promise.resolve(MC[id]);
     var c = C();
-    return fetch((window.OS_BASE||'') + '/webhook/os-media?m=' + encodeURIComponent(id), { cache: 'no-store' })
+    return Promise.resolve({ json: function () { return { ok: false }; } })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok || !j.data) return null;
@@ -1720,7 +1720,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   function playClip(mid) {
     if (!mid || J.clips[mid]) return;
     J.clips[mid] = 1;
-    fetch((window.OS_BASE || '') + '/webhook/os-media?m=' + encodeURIComponent(mid), { cache: 'no-store' })
+    Promise.resolve({ json: function () { return { ok: false }; } })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok || !j.data) return;
@@ -2077,9 +2077,28 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
   }
 
   /* ---------- uploads ---------- */
+  function passCode() { try { return localStorage.getItem('os.pass') || ''; } catch (e) { return ''; } }
   function postJSON(path, body) {
-    return fetch((window.OS_BASE||'') + '/webhook/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' })
-      .then(function (r) { return r.json(); });
+    var base = (window.OFFICE_CONFIG && OFFICE_CONFIG.apiBase) || '';
+    if (!base) return Promise.reject(new Error('المخ مش متوصل'));
+    return fetch(String(base).replace(/\/$/, '') + '/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-office-pass': passCode() },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {
+          throw new Error('السيرفر رد بحاجة مش مفهومة (' + r.status + ')');
+        }
+        if (!j) j = {};
+        if (r.status === 401) { j.ok = false; j.error = 'الرمز غلط — اكتبه تاني'; }
+        else if (r.status === 429) { j.ok = false; j.error = 'استنى شوية — بعتّ كتير في وقت قصير'; }
+        else if (!r.ok && !j.error) { j.ok = false; j.error = 'HTTP ' + r.status; }
+        return j;
+      });
+    });
   }
   function postVoice(wav, secs) {
     var b64 = u8ToB64(wav);
@@ -2096,8 +2115,14 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     var inMeet = !!(S && S.view && S.view.name === 'meet');
     var who = inMeet ? ((S && S.meetPinned) || (S && S.meetAgent) || 'manager') : c.currentAgent();
     if (inMeet && S) S.meetPinned = null;
-    return postJSON('os-voice', { agent: who, mime: mime, seconds: secs, audio: b64, where: inMeet ? 'meet' : 'chat' })
+    return postJSON('voice', { agent: who, mime: mime, seconds: secs, audio: b64, where: inMeet ? 'meet' : 'chat' })
       .then(function (r) {
+        if (r && r.ok && (r.reply || r.text)) {
+          setCall('idle');
+          micStatus('');
+          if (window.OS && OS.ingest) OS.ingest(who, r.text, r.reply, r.model);
+          return r;
+        }
         if (r && r.ok) {
           setCall('waiting', 'بيرد… أول ما يرد هتسمعه هنا على طول');
           micStatus('بيرد… مستني رده الصوتي', 'live');
@@ -2406,16 +2431,15 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
       box.appendChild(t);
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
     }
-    var payload = r.mode === 'all' ? { mode: 'all', text: text } : { agent: agent, text: text };
-    fetch((window.OS_BASE||'') + '/webhook/os-meet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), cache: 'no-store' })
-      .then(function (res) { return res.json(); })
-      .then(function (j) {
+    var who = r.mode === 'all' ? 'manager' : agent;
+    var tagged = (r.mode === 'all' ? '[المجلس · للكل] ' : '') + text;
+    if (window.OS && OS.chat) {
+      OS.chat(who, tagged).then(function (j) {
         if (j && j.ok) {
-          if (c.toast) c.toast(r.mode === 'all' ? 'اتبعت للكل — كل وكيل هيرد بسطر' : ('اتبعت لـ ' + ((agentOf(agent) || {}).name || agent)), 'good');
+          if (c.toast) c.toast(r.mode === 'all' ? 'اتبعت للكل — الرد وصل' : ('اتبعت لـ ' + ((agentOf(agent) || {}).name || agent)), 'good');
         } else if (c.toast) c.toast('المجلس مابعتش: ' + ((j && j.error) || 'مشكلة'), 'bad');
-        if (c.load) c.load(true);
-      })
-      .catch(function (e) { if (c.toast) c.toast('المجلس مابعتش: ' + String((e && e.message) || e), 'bad'); });
+      }).catch(function (e) { if (c.toast) c.toast('المجلس مابعتش: ' + String((e && e.message) || e), 'bad'); });
+    }
     return true;
   }
 
@@ -2429,7 +2453,7 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
 
 </script><script>
 (function () {
-  var BUILD = 'v7.3';
+  var BUILD = 'v7.5';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2988,6 +3012,13 @@ body.jv-mode .composer,body.jv-mode #banner{ display:none !important }
     window.OS = window.OS || {};
     window.OS.refresh = function () { return load(true); };
     window.OS.chat = chat;
+    /* a spoken message: the transcript and the answer both land in the room */
+    window.OS.ingest = function (agentId, said, reply, model) {
+      if (!S.data) return;
+      if (said) pushMsg(agentId, { role: 'user', text: said, ts: hm(), status: 'answered', kind: 'voice' });
+      if (reply) pushMsg(agentId, { role: 'agent', text: reply, ts: hm(), status: 'answered', model: model });
+      repaint(agentId);
+    };
     /* replies come back from the Worker in the same request, so nothing polls after a send */
     window.OS.catchUp = function () {};
     if (!pass()) gate();
