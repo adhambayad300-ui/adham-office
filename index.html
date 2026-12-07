@@ -766,6 +766,16 @@ body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:
   .card .nm{ font-size:16px !important; }
 }
 </style>
+<style id="legibility">
+.hero{ position:relative; overflow:hidden; }
+.hero::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(270deg, rgba(8,9,13,.94) 0%, rgba(8,9,13,.86) 42%, rgba(8,9,13,.25) 72%, rgba(8,9,13,.1) 100%); }
+.hero > *:not(.hero-art){ position:relative; z-index:2; }
+.hero .hero-art{ z-index:1; }
+.stage, main{ padding-bottom:150px !important; }
+.composer{ position:fixed; inset-inline:0; bottom:0; margin:0 auto; padding:12px 18px 18px; background:linear-gradient(180deg, rgba(8,9,13,0), rgba(8,9,13,.92) 42%); }
+@media (max-width:560px){ .stage, main{ padding-bottom:130px !important } }
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
