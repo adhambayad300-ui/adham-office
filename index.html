@@ -708,6 +708,49 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
   .hero h1, .hero h2{ font-size:20px; line-height:1.5 }
 }
 </style>
+<style id="redesign">
+/* ---- v9.0: one focal point, real depth, big Arabic type ---- */
+:root{ --bg0:#08090d; --bg1:#0d1017; --ink:#f2efe8; --muted:rgba(242,239,232,.58);
+       --accent:#f0c26a; --line:rgba(255,255,255,.075); --glass:rgba(255,255,255,.045); }
+html,body{ background:var(--bg0) !important; }
+body{ color:var(--ink); }
+body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(1100px 600px at 78% -8%, rgba(240,194,106,.10), transparent 62%),
+             radial-gradient(900px 520px at 8% 108%, rgba(90,130,255,.055), transparent 60%); }
+.hall{ max-width:1080px; margin:0 auto; padding:34px 28px 130px; }
+.hero{ border-radius:26px !important; border:1px solid var(--line); background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012)); box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05); padding:30px !important; }
+.hero h1{ font-size:34px !important; font-weight:700; letter-spacing:-.4px; margin:0 0 6px; }
+.hero .sub{ font-size:14px; color:var(--muted); }
+.hero .tagline{ font-size:17px; line-height:1.8; color:rgba(242,239,232,.82); margin-top:16px; max-width:52ch; }
+.kpis{ display:flex; gap:34px; margin-top:24px; }
+.kpi b{ font-size:26px; font-weight:700; color:var(--accent); }
+.kpi span{ font-size:12.5px; color:var(--muted); }
+.grid{ gap:18px !important; margin-top:26px !important; }
+.card{ border-radius:20px !important; border:1px solid var(--line) !important; background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,.012)) !important; box-shadow:0 14px 40px rgba(0,0,0,.4); padding:22px !important; }
+.card .nm{ font-size:17px; font-weight:700; }
+.card .rl{ font-size:12px; color:var(--muted); letter-spacing:.3px; }
+.card .task{ font-size:13.5px; line-height:1.7; color:rgba(242,239,232,.66); margin-top:10px; min-height:0; }
+.card .bar{ display:none !important; }
+.st-label{ font-size:11.5px; }
+.view[data-view="room"]{ max-width:820px; margin:0 auto; }
+.room-head{ padding:22px 0 10px; }
+.room-head h2{ font-size:30px !important; font-weight:700; }
+.stream{ max-width:780px; margin:0 auto; padding:26px 22px !important; }
+.msg .bub{ font-size:15.5px !important; line-height:1.9 !important; border-radius:20px !important; }
+.composer{ max-width:820px; margin:0 auto; }
+.empty{ font-size:15px; color:var(--muted); text-align:center; padding:40px 20px !important; }
+@media (max-width:560px){
+  .hall{ padding:20px 14px 120px; }
+  .hero{ padding:20px !important; border-radius:22px !important; }
+  .hero h1{ font-size:26px !important; }
+  .hero .tagline{ font-size:15px; }
+  .kpis{ gap:22px; }
+  .kpi b{ font-size:22px; }
+  .card{ padding:18px !important; }
+  .room-head h2{ font-size:23px !important; }
+  .stream{ padding:16px 12px !important; }
+}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -2515,7 +2558,7 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
 
 </script><script>
 (function () {
-  var BUILD = 'v8.0';
+  var BUILD = 'v9.0';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
@@ -2567,6 +2610,11 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
         return res.json();
       });
     }
+    if (path === '/state' && CFG.apiBase) {
+      return fetch(String(CFG.apiBase).replace(/\/$/, '') + '/state', {
+        headers: { 'x-office-pass': pass() }, cache: 'no-store'
+      }).then(function (res) { return res.json().catch(function () { return { ok: false }; }); });
+    }
     if (path === '/inbox' && CFG.apiBase) {
       return fetch(String(CFG.apiBase).replace(/\/$/, '') + '/inbox', {
         headers: { 'x-office-pass': pass() }, cache: 'no-store'
@@ -2591,6 +2639,38 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
   }
   function setText(el, txt) { if (el && el.textContent !== txt) el.textContent = txt; }
 
+
+  /* ---------- real state only: nothing on screen that did not happen ---------- */
+  var ACTIVE_MS = 45 * 60 * 1000;
+  function applyRealState(st) {
+    if (!S.data || !S.data.agents) return;
+    var rooms = (st && st.rooms) || {};
+    var working = 0;
+    S.data.agents.forEach(function (ag) {
+      var ev = rooms[ag.id];
+      var live = ev && ev.ts && (Date.now() - Date.parse(ev.ts)) < ACTIVE_MS;
+      ag.status = live ? 'working' : 'idle';
+      ag.lastTs = ev ? ev.ts : null;
+      ag.lastText = ev ? (ev.preview || '') : '';
+      if (live) working++;
+    });
+    if (S.data.manager) {
+      var m = rooms[S.data.manager];
+      S.data.manager.status = (m && m.ts && (Date.now() - Date.parse(m.ts)) < ACTIVE_MS) ? 'working' : 'idle';
+    }
+    S.data.working = working;
+    if (S.el && S.el.kpiWorking) S.el.kpiWorking.textContent = String(working);
+    if (S.view.name === 'office') { S.viewKey = ''; renderShell(); }
+  }
+  function refreshReal() {
+    if (!CFG.apiBase) return;
+    api('/state').then(function (st) { applyRealState(st); }).catch(function () {});
+    api('/inbox').then(function (r) {
+      if (!r || !r.ok) return;
+      S.data.waiting = (r.messages || []).length;
+      if (S.el && S.el.kpiWaiting) S.el.kpiWaiting.textContent = String(S.data.waiting);
+    }).catch(function () {});
+  }
 
   /* ---------- the bridge to برق ---------- */
   function escalate(text) {
@@ -2763,6 +2843,7 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
       banner();
       if (first) { S.viewKey = ''; renderShell(); } else { patch(); }
       topbar();
+      refreshReal();
       pullReplies();
     }).catch(function (e) {
       S.lat = Date.now() - t0;
@@ -2812,7 +2893,7 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
     if (manager) {
       html += '<div class="hero" data-act="room" data-id="' + esc(manager.id) + '" data-agent="' + esc(manager.id) + '" style="cursor:pointer">' + heroArt() + '<div class="hero-top">' + avatarHTML(manager) + '<div><h1>' + esc(manager.name) + '</h1><div class="sub">' + esc(manager.role) + ' · بيدير ' + team.length + ' وكلاء</div></div><div id="hero-status">' + statusHTML(manager) + '</div></div>';
       html += '<div class="tagline">' + esc(manager.tagline || '') + '</div>';
-      html += '<div class="kpis"><div class="kpi"><b id="kpi-working">0</b><span>شغالين</span></div><div class="kpi"><b id="kpi-waiting">0</b><span>مستنيين رد</span></div><div class="kpi"><b id="kpi-tasks">0</b><span>تاسكات مفتوحة</span></div></div></div>';
+      html += '<div class="kpis"><div class="kpi"><b id="kpi-working">' + (d.working || 0) + '</b><span>شغالين دلوقتي</span></div><div class="kpi"><b id="kpi-waiting">' + (d.waiting || 0) + '</b><span>مستنيين رد من برق</span></div></div></div>';
     }
     html += '<div class="grid-team" id="team">';
     team.forEach(function (a) {
@@ -2853,6 +2934,8 @@ button, .room, .card, .tile{ transition:background .18s ease, border-color .18s 
       S.el.events = $('#events');
       S.el.kpiWorking = $('#kpi-working'); S.el.kpiWaiting = $('#kpi-waiting'); S.el.kpiTasks = $('#kpi-tasks');
       S.el.heroStatus = $('#hero-status');
+      S.el.kpiWorking = $('#kpi-working');
+      S.el.kpiWaiting = $('#kpi-waiting');
     } else {
       S.el.stream = $('#stream');
       S.el.plaque = $('#plaque');
