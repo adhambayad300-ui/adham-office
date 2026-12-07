@@ -1,11 +1,12 @@
 {
   "now": "15:13",
-  "generatedAt": "2026-12-07T13:13:09Z",
-  "source": "snapshot",
-  "readonly": true,
+  "generatedAt": "2026-12-07T15:04:22Z",
+  "source": "live",
+  "readonly": false,
   "brain": {
-    "connected": false,
-    "note": "اللقطة دي ثابتة — الإرسال مقفول لحد ما يبقى في مخ جديد"
+    "connected": true,
+    "model": "workers-ai",
+    "note": "المخ على Cloudflare Workers — الردود بترجع هنا فورًا"
   },
   "agents": [
     {
