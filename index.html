@@ -467,7 +467,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
   </div>
   <div class="top-mid">
     <span class="pill"><span class="dot" id="conn-dot"></span><b id="conn-txt">بوصّل…</b></span>
-    <span class="build" id="build">v3.2</span>
+    <span class="build" id="build">v3.3</span>
     <span class="clock" id="clock">--:--</span>
   </div>
   <button class="tbtn" id="mute" title="الصوت مفتوح" aria-pressed="true" aria-label="صوت الوكلاء">
@@ -757,6 +757,9 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
       }
     } catch (e) {}
     try { var a = new Audio(SILENT); var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    var stale = document.querySelectorAll('.vhint');
+    for (var i = 0; i < stale.length; i++) stale[i].remove();
+    window.OS.audioUnlocked = true;
     if (pendingRetry) { var n = pendingRetry; pendingRetry = null; setTimeout(function () { playNode(n); }, 60); }
   }
   ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(function (ev) {
@@ -1676,7 +1679,7 @@ body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:3
 </script>
 <script>
 (function () {
-  var BUILD = 'v3.2';
+  var BUILD = 'v3.3';
   var CFG = window.OFFICE_CONFIG || {};
   var API = CFG.apiBase || '';
   var ICONS = {
