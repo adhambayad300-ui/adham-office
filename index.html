@@ -953,6 +953,15 @@ body:has(.view[data-view="room"]){ overflow:hidden; }
   .view[data-view="room"] .scene #room-status .st *{ white-space:nowrap !important; }
 }
 </style>
+<style id="polish12">
+/* the room status chip must read as a chip, with its label visible, at every width */
+.view[data-view="room"] .scene #room-status .st{
+  display:inline-flex !important; align-items:center !important; gap:6px !important;
+  padding:5px 11px !important; border:1px solid var(--line) !important; border-radius:999px !important;
+  background:rgba(8,9,13,.6) !important; width:auto !important; max-width:none !important; white-space:nowrap !important;
+}
+.view[data-view="room"] .scene #room-status .st .st-label{ display:inline !important; font-size:12px !important; }
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
